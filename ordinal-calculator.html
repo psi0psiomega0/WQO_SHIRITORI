@@ -1,0 +1,2492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e9">
+  <title>順序数計算 | WQO SHIRITORI</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      chtml: { scale: 1, matchFontHeight: false },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <link rel="stylesheet" href="common-menu.css">
+  <script defer src="common-menu.js"></script>
+  <style>
+    :root {
+      --ink: #28332e;
+      --muted: #778078;
+      --paper: #fbfaf6;
+      --canvas: #f2eee5;
+      --line: #e6e2d8;
+      --green: #527764;
+      --green-dark: #3e604f;
+      --green-pale: #e8f0e9;
+      --orange: #c77b4e;
+      --orange-pale: #f8eee6;
+      --shadow: 0 18px 50px rgba(50, 57, 48, .08);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(199, 123, 78, .09), transparent 30%),
+        radial-gradient(ellipse at 88% 12%, rgba(82, 119, 100, .10), transparent 32%),
+        var(--canvas);
+      line-height: 1.8;
+    }
+    #site-menu { padding-top: 0; }
+    .page { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 64px; }
+    .page-header, .panel {
+      border: 1px solid rgba(230, 226, 216, .95);
+      border-radius: 20px;
+      background: rgba(251, 250, 246, .96);
+      box-shadow: var(--shadow);
+    }
+    .page-header { padding: 30px 34px 27px; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .15em; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.3; letter-spacing: .025em; }
+    .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+    .panel { margin-top: 20px; padding: 25px 28px 28px; }
+    .panel h2 { margin: 0 0 15px; color: var(--green-dark); font-size: 19px; line-height: 1.4; }
+    .intro { margin: 0 0 17px; font-size: 14px; }
+    .syntax-note {
+      margin: 15px 0 0;
+      padding: 13px 16px;
+      border: 1px solid #e5e9df;
+      border-radius: 12px;
+      background: #f6f8f2;
+      color: #536257;
+      font-size: 13px;
+    }
+    .syntax-note code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #ecefe8;
+      color: #34483b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .95em;
+    }
+
+    .translation-grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:16px; }
+    .translation-common-options { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fffefa; }
+    .translation-common-options label { display:block; margin:7px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
+    .translation-common-options select, .translation-common-options input { width:100%; max-width:420px; padding:10px 11px; border:1px solid #dcded5; border-radius:9px; color:var(--ink); background:#fff; font:inherit; }
+    .translation-common-options input { display:block; }
+    .translation-common-options select:focus, .translation-common-options input:focus { outline:none; border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); }
+    .translation-side textarea[readonly] { background:#f5f6f1; color:#536257; cursor:default; }
+    .translation-side { min-width:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
+    .translation-side h3 { margin:0 0 10px; color:var(--green-dark); font-size:15px; }
+    .translation-side label { display:block; margin:9px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
+    .translation-side select, .translation-side input, .translation-side textarea {
+      width:100%; min-width:0; padding:10px 11px; border:1px solid #dcded5; border-radius:9px;
+      color:var(--ink); background:#fff; font:inherit;
+    }
+    .translation-side textarea { min-height:190px; resize:vertical; font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .translation-side textarea:focus, .translation-side input:focus, .translation-side select:focus { outline:none; border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); }
+    .translation-options { display:grid; grid-template-columns:1fr; gap:5px; margin-top:8px; }
+    .translation-help { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
+    #translation-status { margin:12px 0 0; color:#9a563d; font-size:13px; white-space:pre-wrap; }
+    @media (max-width:680px) { .translation-grid { grid-template-columns:1fr; } }
+
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .input-field { min-width: 0; }
+    .input-field label { display: block; margin-bottom: 7px; color: var(--green-dark); font-size: 13px; font-weight: 800; }
+    .input-field textarea {
+      display: block;
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 13px 14px;
+      border: 1px solid #dcded5;
+      border-radius: 11px;
+      outline: none;
+      color: var(--ink);
+      background: #fffefa;
+      font: 15px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Hiragino Kaku Gothic ProN", monospace;
+      overflow-wrap: anywhere;
+    }
+    .input-field textarea:focus { border-color: #91ad98; box-shadow: 0 0 0 3px rgba(82, 119, 100, .12); }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .action-button {
+      min-height: 41px;
+      padding: 8px 15px;
+      border: 1px solid #d6e1d6;
+      border-radius: 999px;
+      color: var(--green-dark);
+      background: #f7faf5;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease, border-color .15s ease;
+    }
+    .action-button:hover { border-color: #b5cbb8; background: var(--green-pale); transform: translateY(-1px); }
+    .action-button:focus-visible { outline: 3px solid rgba(82, 119, 100, .25); outline-offset: 2px; }
+    .action-button.primary { border-color: var(--green); color: white; background: var(--green); }
+    .action-button.primary:hover { border-color: var(--green-dark); background: var(--green-dark); }
+    .result-area { margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .result-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .result-top h2 { margin: 0 0 10px; }
+    .result-mode-label { display:flex; align-items:center; gap:8px; margin-bottom:10px; color:var(--muted); font-size:12px; }
+    .result-mode-label select { padding:6px 10px; border:1px solid #dcded5; border-radius:8px; background:#fffefa; color:var(--ink); font:inherit; }
+    #result-title { margin: 0 0 8px; color: var(--orange); font-size: 13px; font-weight: 850; }
+    #result-math {
+      min-height: 54px;
+      display: block;
+      overflow-x: auto;
+      padding: 8px 4px 13px;
+      text-align: left;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+    #result-math.mode-normal, #result-math.mode-tex {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    #result-math.mode-math { text-align: center; font-family: inherit; font-size:18px; }
+    #result-math mjx-container { max-width: 100%; }
+    #result-meta { margin: 4px 0 0; padding-top: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    #result-status { margin: 10px 0 0; color: #9a563d; font-size: 13px; overflow-wrap: anywhere; }
+    .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .reference-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: #fffefa; }
+    .reference-item h3 { margin: 0 0 7px; color: var(--green-dark); font-size: 14px; }
+    .reference-item p { margin: 0; color: #5f6b62; font-size: 12px; line-height: 1.7; }
+    .reference-item .math { margin-top: 8px; overflow-x: auto; text-align: center; }
+    .pending { margin-top: 18px; padding: 14px 16px; border: 1px solid #ead9ca; border-radius: 13px; background: #fff8f2; color: #765b48; font-size: 12px; }
+    .pending strong { color: #76503b; }
+    .footer-note { margin: 17px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    @media (max-width: 680px) {
+      .page { width: min(100% - 22px, 960px); padding-top: 18px; }
+      .page-header { padding: 24px 21px 21px; border-radius: 17px; }
+      .panel { padding: 21px 18px 23px; border-radius: 17px; }
+      .input-grid, .reference-grid { grid-template-columns: 1fr; }
+      .actions { gap: 7px; }
+      .action-button { flex: 1 1 auto; }
+      #result-math { justify-content: flex-start; text-align: left; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-menu"></div>
+  <main class="page">
+    <header class="page-header">
+      <p class="eyebrow">WQO SHIRITORI / CALCULATOR</p>
+      <h1>順序数計算</h1>
+      <p class="subtitle">φ(2,0) 未満の順序数を、ε関数付きCantor標準形で計算</p>
+    </header>
+
+
+    <section class="panel" aria-labelledby="input-heading">
+      <h2 id="input-heading">基本的な順序数算術</h2>
+      <p class="intro">対象は \(\varphi(2,0)\) 未満の順序数です。自然数、\(\omega\)、和・積・冪、ε関数を使って入力できます。入力された式は内部で標準形に直してから計算します。</p>
+      <div class="input-grid">
+        <div class="input-field">
+          <label for="input-a">順序数 α</label>
+          <textarea id="input-a" spellcheck="false" autocapitalize="off" placeholder="順序数 α を入力"></textarea>
+        </div>
+        <div class="input-field">
+          <label for="input-b">順序数 β</label>
+          <textarea id="input-b" spellcheck="false" autocapitalize="off" placeholder="順序数 β を入力"></textarea>
+        </div>
+      </div>
+      <div class="syntax-note">
+        <strong>入力記号：</strong>
+        自然数は十進表記で入力します。<code>w</code> または <code>ω</code> は \(\omega\)、<code>e(式)</code> または <code>ε(式)</code> は \(\varepsilon_{式}\) です。<code>+</code> は和、<code>*</code> は順序数の積、<code>^</code> は順序数の冪です。<code>()</code> と <code>{}</code> で優先順位を指定できます。冪は右結合、和と積は左結合です。暗黙の積は使いません。
+      </div>
+      <div class="actions" aria-label="計算操作">
+        <button class="action-button" type="button" data-action="normalize-a">αを標準化</button>
+        <button class="action-button" type="button" data-action="normalize-b">βを標準化</button>
+        <button class="action-button" type="button" data-action="compare">αとβを比較</button>
+        <button class="action-button" type="button" data-action="subtract">β−α（α+γ=β）</button>
+        <button class="action-button" type="button" data-action="divide">β÷α（β = α × γ + δ、δ &lt; α）</button>
+        <button class="action-button" type="button" data-action="add">α+β（通常の和）</button>
+        <button class="action-button" type="button" data-action="multiply">α×β（通常の積）</button>
+        <button class="action-button" type="button" data-action="natural-add">α⊕β（自然和）</button>
+        <button class="action-button" type="button" data-action="natural-multiply">α⊗β（自然積）</button>
+        <button class="action-button" type="button" data-action="power">α^β</button>
+      </div>
+      <div class="result-area" aria-live="polite">
+        <div class="result-top">
+          <h2 id="result-heading">計算結果</h2>
+          <label class="result-mode-label" for="result-output-mode">出力表示
+            <select id="result-output-mode">
+              <option value="normal">通常</option>
+              <option value="math">数式</option>
+              <option value="tex">TEXコマンド</option>
+            </select>
+          </label>
+        </div>
+        <p id="result-title">準備完了</p>
+        <div id="result-math" class="mode-normal">ここに計算結果が表示されます。</div>
+        <p id="result-meta">順序数を入力して操作を選択してください。</p>
+        <p id="result-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="translation-heading">
+      <h2 id="translation-heading">順序数・WQO関係の翻訳</h2>
+      <p class="intro">翻訳元と翻訳先の表現形式を選び、翻訳元の列を入力してください。文字列関係を使う場合の文字集合は共通設定です。</p>
+      <div class="translation-common-options" id="translation-common-options">
+        <label for="translation-alphabet">文字集合</label>
+        <select id="translation-alphabet">
+          <option value="hiragana">ひらがな</option>
+          <option value="alphabet">アルファベット</option>
+          <option value="digits">数字</option>
+          <option value="custom">ユーザー定義</option>
+          <option value="ordinal-alphabet">順序数</option>
+        </select>
+        <p class="translation-help" id="translation-alphabet-help">カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。</p>
+        <div id="translation-custom-wrap" hidden>
+          <label for="translation-custom">使用する文字</label>
+          <input id="translation-custom" type="text" autocomplete="off" spellcheck="false" placeholder="文字集合を入力">
+        </div>
+        <div id="translation-bound-wrap" hidden>
+          <label for="translation-bound">文字として使う順序数の上限</label>
+          <input id="translation-bound" type="text" spellcheck="false" placeholder="">
+          <p class="translation-help">入力した順序数未満の順序数を文字として使います。空欄、または順序数として認められない入力の場合は、φ₂(0) 未満すべてを対象にします。</p>
+        </div>
+      </div>
+      <div class="translation-grid">
+        <div class="translation-side">
+          <h3>翻訳元</h3>
+          <label for="translation-source-type">表現形式</label>
+          <select id="translation-source-type">
+            <option value="ordinal">順序数</option>
+            <option value="subsequence">部分列</option>
+            <option value="idempotent-subsequence">冪等部分列</option>
+            <option value="commutative-subsequence">可換部分列</option>
+            <option value="letter-inclusion">使用文字の包含</option>
+            <option value="same-last">末尾文字の一致</option>
+            <option value="right-gap">右gap部分列</option>
+            <option value="right-weak-gap">右弱gap部分列</option>
+            <option value="left-gap">左gap部分列</option>
+            <option value="left-weak-gap">左弱gap部分列</option>
+          </select>
+          <label for="translation-source-input">入力</label>
+          <textarea id="translation-source-input" spellcheck="false" autocapitalize="off" placeholder=""></textarea>
+          <p class="translation-help" id="translation-source-input-help" hidden></p>
+        </div>
+        <div class="translation-side">
+          <h3>翻訳先</h3>
+          <label for="translation-target-type">表現形式</label>
+          <select id="translation-target-type">
+            <option value="ordinal">順序数</option>
+            <option value="subsequence">部分列</option>
+            <option value="idempotent-subsequence">冪等部分列</option>
+            <option value="commutative-subsequence">可換部分列</option>
+            <option value="letter-inclusion">使用文字の包含</option>
+            <option value="same-last">末尾文字の一致</option>
+            <option value="right-gap">右gap部分列</option>
+            <option value="right-weak-gap">右弱gap部分列</option>
+            <option value="left-gap">左gap部分列</option>
+            <option value="left-weak-gap">左弱gap部分列</option>
+          </select>
+          <label for="translation-target-input">翻訳結果</label>
+          <textarea id="translation-target-input" readonly aria-live="polite" placeholder="翻訳結果がここに表示されます"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="action-button" type="button" id="translation-swap-types-button">翻訳元・翻訳先の形式を入れ替え</button>
+        <button class="action-button" type="button" id="translation-copy-result-button">翻訳結果を入力欄へ</button>
+        <button class="action-button primary" type="button" id="translate-button">翻訳する</button>
+        <button class="action-button" type="button" id="translation-clear-button">入力を消去</button>
+      </div>
+      <p id="translation-status" role="status">翻訳方法は未実装です。</p>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const MAX_INPUT_LENGTH = 12000;
+      const MAX_NUMBER_DIGITS = 20000;
+      const MAX_OUTPUT_DIGITS = 50000;
+      const MAX_TERMS = 5000;
+      const MAX_NATURAL_POWER = 10000n;
+      const ZERO = [];
+      const ONE = [{ kind: 'one', coeff: 1n }];
+
+      function cloneOrdinal(value) {
+        return value.map((term) => ({
+          kind: term.kind,
+          coeff: term.coeff,
+          ...(term.kind === 'omega' ? { exp: cloneOrdinal(term.exp) } : {}),
+          ...(term.kind === 'eps' ? { index: cloneOrdinal(term.index) } : {})
+        }));
+      }
+
+      function isZero(value) { return value.length === 0; }
+      function isFiniteOrdinal(value) { return value.length === 0 || (value.length === 1 && value[0].kind === 'one'); }
+      function finiteValue(value) { return isZero(value) ? 0n : value[0].coeff; }
+      function isOne(value) { return value.length === 1 && value[0].kind === 'one' && value[0].coeff === 1n; }
+
+      function compareBigInt(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+      function comparePrincipal(a, b) {
+        if (a.kind === 'one') return b.kind === 'one' ? 0 : -1;
+        if (b.kind === 'one') return 1;
+        if (a.kind === 'omega' && b.kind === 'omega') return compareOrdinal(a.exp, b.exp);
+        if (a.kind === 'eps' && b.kind === 'eps') return compareOrdinal(a.index, b.index);
+        if (a.kind === 'omega' && b.kind === 'eps') {
+          return compareOrdinal(a.exp, [{ kind: 'eps', index: b.index, coeff: 1n }]);
+        }
+        return compareOrdinal([{ kind: 'eps', index: a.index, coeff: 1n }], b.exp);
+      }
+
+      function compareOrdinal(a, b) {
+        const common = Math.min(a.length, b.length);
+        for (let i = 0; i < common; i += 1) {
+          const principal = comparePrincipal(a[i], b[i]);
+          if (principal !== 0) return principal;
+          const coefficient = compareBigInt(a[i].coeff, b[i].coeff);
+          if (coefficient !== 0) return coefficient;
+        }
+        return compareBigInt(BigInt(a.length), BigInt(b.length));
+      }
+
+      // α + γ = β を満たす右側の差 γ を返す（α <= β の場合）。
+      function subtractOrdinal(a, b) {
+        const order = compareOrdinal(a, b);
+        if (order > 0) throw new Error('α>βなので減法はできません。');
+        if (isZero(a)) return cloneOrdinal(b);
+        if (isZero(b)) return [];
+
+        const aHead = a[0];
+        const bHead = b[0];
+        const principalOrder = comparePrincipal(aHead, bHead);
+
+        // 先頭主項が異なる場合、a の先頭は b の先頭に吸収される。
+        if (principalOrder < 0) return cloneOrdinal(b);
+        if (principalOrder > 0) {
+          throw new Error('標準形の比較と減法の内部判定が一致しません。');
+        }
+
+        // 主項が等しい場合は係数を比較する。
+        if (aHead.coeff < bHead.coeff) {
+          const remainingHead = {
+            kind: bHead.kind,
+            coeff: bHead.coeff - aHead.coeff,
+            ...(bHead.kind === 'omega' ? { exp: cloneOrdinal(bHead.exp) } : {}),
+            ...(bHead.kind === 'eps' ? { index: cloneOrdinal(bHead.index) } : {})
+          };
+          return [remainingHead, ...cloneOrdinal(b.slice(1))];
+        }
+        if (aHead.coeff > bHead.coeff) {
+          throw new Error('標準形の比較と減法の係数判定が一致しません。');
+        }
+
+        // 先頭主項と係数が等しければ、残り同士を再帰的に引く。
+        return subtractOrdinal(a.slice(1), b.slice(1));
+      }
+
+      function addOrdinal(a, b) {
+        const result = cloneOrdinal(a);
+        for (const incoming of b) {
+          while (result.length && comparePrincipal(result[result.length - 1], incoming) < 0) {
+            result.pop();
+          }
+          if (result.length && comparePrincipal(result[result.length - 1], incoming) === 0) {
+            result[result.length - 1].coeff += incoming.coeff;
+          } else {
+            result.push({
+              kind: incoming.kind,
+              coeff: incoming.coeff,
+              ...(incoming.kind === 'omega' ? { exp: cloneOrdinal(incoming.exp) } : {}),
+              ...(incoming.kind === 'eps' ? { index: cloneOrdinal(incoming.index) } : {})
+            });
+          }
+          guardOrdinal(result);
+        }
+        return result;
+      }
+
+      // Hessenberg自然和：両方の標準形の項を集め、主項ごとに係数を合併する。
+      function naturalAddOrdinal(a, b) {
+        const terms = [...cloneOrdinal(a), ...cloneOrdinal(b)];
+        terms.sort((x, y) => comparePrincipal(y, x));
+        const result = [];
+        for (const term of terms) {
+          const previous = result[result.length - 1];
+          if (previous && comparePrincipal(previous, term) === 0) {
+            previous.coeff += term.coeff;
+          } else {
+            result.push({
+              kind: term.kind,
+              coeff: term.coeff,
+              ...(term.kind === 'omega' ? { exp: cloneOrdinal(term.exp) } : {}),
+              ...(term.kind === 'eps' ? { index: cloneOrdinal(term.index) } : {})
+            });
+          }
+          guardOrdinal(result);
+        }
+        return result;
+      }
+
+      // 主項を omega^exponent として読む。ε_gamma は omega^(ε_gamma)、1 は omega^0。
+      function principalExponent(term) {
+        if (term.kind === 'one') return [];
+        if (term.kind === 'omega') return cloneOrdinal(term.exp);
+        return [{ kind: 'eps', index: cloneOrdinal(term.index), coeff: 1n }];
+      }
+
+      // Hessenberg自然積：各項の全組合せを作り、指数を自然和、係数を通常の積で計算する。
+      function naturalMultiplyOrdinal(a, b) {
+        if (isZero(a) || isZero(b)) return [];
+        const pairCount = a.length * b.length;
+        if (pairCount > 250000) {
+          throw new Error('自然積の項の組合せが多すぎます。入力を簡単にしてください。');
+        }
+        const products = [];
+        for (const leftTerm of a) {
+          for (const rightTerm of b) {
+            const exponent = naturalAddOrdinal(
+              principalExponent(leftTerm),
+              principalExponent(rightTerm)
+            );
+            const principal = makeOmegaPower(exponent);
+            principal[0].coeff = leftTerm.coeff * rightTerm.coeff;
+            products.push(principal[0]);
+          }
+        }
+        products.sort((x, y) => comparePrincipal(y, x));
+        const result = [];
+        for (const term of products) {
+          const previous = result[result.length - 1];
+          if (previous && comparePrincipal(previous, term) === 0) {
+            previous.coeff += term.coeff;
+          } else {
+            result.push({
+              kind: term.kind,
+              coeff: term.coeff,
+              ...(term.kind === 'omega' ? { exp: cloneOrdinal(term.exp) } : {}),
+              ...(term.kind === 'eps' ? { index: cloneOrdinal(term.index) } : {})
+            });
+          }
+          guardOrdinal(result);
+        }
+        return result;
+      }
+
+      function makeOmegaPower(exponent) {
+        if (isZero(exponent)) return cloneOrdinal(ONE);
+        if (isOne(exponent)) return [{ kind: 'omega', exp: cloneOrdinal(ONE), coeff: 1n }];
+        if (exponent.length === 1 && exponent[0].kind === 'eps' && exponent[0].coeff === 1n) {
+          return [{ kind: 'eps', index: cloneOrdinal(exponent[0].index), coeff: 1n }];
+        }
+        return [{ kind: 'omega', exp: cloneOrdinal(exponent), coeff: 1n }];
+      }
+
+      function scaleRight(value, n) {
+        if (n === 0n || isZero(value)) return [];
+        if (n === 1n) return cloneOrdinal(value);
+        const result = cloneOrdinal(value);
+        if (isFiniteOrdinal(result)) {
+          return [{ kind: 'one', coeff: finiteValue(result) * n }];
+        }
+        result[0].coeff *= n;
+        guardOrdinal(result);
+        return result;
+      }
+
+      function multiplyOrdinal(a, b) {
+        if (isZero(a) || isZero(b)) return [];
+        if (isFiniteOrdinal(b)) return scaleRight(a, finiteValue(b));
+
+        // 右分配則：右辺が和なら各項との積に分ける。
+        if (b.length > 1) {
+          let result = [];
+          for (const term of b) {
+            result = addOrdinal(result, multiplyOrdinal(a, [term]));
+          }
+          return result;
+        }
+
+        const rightTerm = b[0];
+        if (rightTerm.coeff > 1n) {
+          const unitTerm = [{
+            kind: rightTerm.kind,
+            coeff: 1n,
+            ...(rightTerm.kind === 'omega' ? { exp: cloneOrdinal(rightTerm.exp) } : {}),
+            ...(rightTerm.kind === 'eps' ? { index: cloneOrdinal(rightTerm.index) } : {})
+          }];
+          return scaleRight(multiplyOrdinal(a, unitTerm), rightTerm.coeff);
+        }
+
+        const leading = a[0];
+        const leadingExponent = leading.kind === 'omega'
+          ? cloneOrdinal(leading.exp)
+          : leading.kind === 'eps'
+            ? [{ kind: 'eps', index: cloneOrdinal(leading.index), coeff: 1n }]
+            : [];
+        const rightExponent = rightTerm.kind === 'omega'
+          ? cloneOrdinal(rightTerm.exp)
+          : [{ kind: 'eps', index: cloneOrdinal(rightTerm.index), coeff: 1n }];
+        return makeOmegaPower(addOrdinal(leadingExponent, rightExponent));
+      }
+
+      // 商と余り：β = α*γ + δ, δ < α を満たす γ,δ を返す。
+      function divideOrdinal(a, b) {
+        if (isZero(b)) throw new Error('ゼロ除算です。割る数 α は0以外でなければなりません。');
+        if (isZero(a)) return { quotient: [], remainder: [] };
+
+        // α*ω = ω^(ρ+1)。これは β を β0+β1 に分ける境界として使う。
+        const omega = [{ kind: 'omega', exp: cloneOrdinal(ONE), coeff: 1n }];
+        const bOmega = multiplyOrdinal(b, omega);
+        if (bOmega.length !== 1 || bOmega[0].kind !== 'omega' || bOmega[0].coeff !== 1n) {
+          throw new Error('内部エラー：α·ω を単一のω冪として取り出せませんでした。');
+        }
+        // 指数の引き算には、α 自身の先頭主項の指数 ρ を使う。
+
+        // β=β0+β1。β0 は主項が α*ω 以上、β1 はそれ未満の部分。
+        const a0 = [];
+        const a1 = [];
+        let inA1 = false;
+        for (const term of a) {
+          if (!inA1 && comparePrincipal(term, bOmega[0]) >= 0) {
+            a0.push(term);
+          } else {
+            inA1 = true;
+            a1.push(term);
+          }
+        }
+
+        // β0 の各 ω^γ*c を ω^(γ-ρ)*c に変換する。
+        const bLeadingExponent = principalExponent(b[0]);
+        let a0Prime = [];
+        for (const term of a0) {
+          const exponent = principalExponent(term);
+          const shifted = subtractOrdinal(bLeadingExponent, exponent);
+          const shiftedTerm = scaleRight(makeOmegaPower(shifted), term.coeff);
+          a0Prime = addOrdinal(a0Prime, shiftedTerm);
+        }
+
+        // a1 から有限商 a1Prime を求める。
+        let a1Prime = 0n;
+        if (a1.length) {
+          const a1Head = a1[0];
+          const bHead = b[0];
+          if (comparePrincipal(a1Head, bHead) >= 0) {
+            a1Prime = a1Head.coeff / bHead.coeff;
+            const bTimesCandidate = scaleRight(b, a1Prime);
+            if (compareOrdinal(a1, bTimesCandidate) < 0 && a1Prime > 0n) {
+              a1Prime -= 1n;
+            }
+          }
+        }
+
+        const finitePart = a1Prime === 0n ? [] : [{ kind: 'one', coeff: a1Prime }];
+        const quotient = addOrdinal(a0Prime, finitePart);
+        const product = multiplyOrdinal(b, quotient);
+        if (compareOrdinal(product, a) > 0) {
+          throw new Error('内部エラー：計算した商が β を超えています。');
+        }
+        const remainder = subtractOrdinal(product, a);
+        if (compareOrdinal(remainder, b) >= 0) {
+          throw new Error('内部エラー：余りが割る数未満になりませんでした。');
+        }
+        const reconstructed = addOrdinal(product, remainder);
+        if (compareOrdinal(reconstructed, a) !== 0) {
+          throw new Error('内部エラー：β=α·γ+δ の再構成に失敗しました。');
+        }
+        return { quotient, remainder };
+      }
+
+      function transformFiniteBaseExponent(limitExponent) {
+        let result = [];
+        for (const term of limitExponent) {
+          if (term.kind === 'omega' && isFiniteOrdinal(term.exp) && finiteValue(term.exp) >= 1n) {
+            const oldExponent = finiteValue(term.exp);
+            const changedPrincipal = oldExponent === 1n
+              ? [{ kind: 'one', coeff: 1n }]
+              : [{ kind: 'omega', exp: [{ kind: 'one', coeff: oldExponent - 1n }], coeff: 1n }];
+            result = addOrdinal(result, scaleRight(changedPrincipal, term.coeff));
+          } else {
+            result = addOrdinal(result, [term]);
+          }
+        }
+        return result;
+      }
+
+      function splitFiniteTail(value) {
+        if (value.length && value[value.length - 1].kind === 'one') {
+          const tail = value[value.length - 1].coeff;
+          return { limit: cloneOrdinal(value.slice(0, -1)), finite: tail };
+        }
+        return { limit: cloneOrdinal(value), finite: 0n };
+      }
+
+      function naturalPower(base, exponent) {
+        if (exponent < 0n) throw new Error('指数には負の数を指定できません。');
+        if (exponent === 0n) return 1n;
+        const digitBound = BigInt(base.toString().length) * exponent;
+        if (digitBound > BigInt(MAX_OUTPUT_DIGITS)) {
+          throw new Error(`自然数の冪が大きすぎます（表示上限は約${MAX_OUTPUT_DIGITS.toLocaleString()}桁です）。`);
+        }
+        let result = 1n;
+        let factor = base;
+        let n = exponent;
+        while (n > 0n) {
+          if (n & 1n) result *= factor;
+          n >>= 1n;
+          if (n > 0n) factor *= factor;
+          if (result.toString().length > MAX_OUTPUT_DIGITS || factor.toString().length > MAX_OUTPUT_DIGITS) {
+            throw new Error('自然数の冪が表示上限を超えました。');
+          }
+        }
+        return result;
+      }
+
+      function powerNaturalOrdinal(base, exponent) {
+        if (exponent > MAX_NATURAL_POWER) {
+          throw new Error(`無限順序数の自然数冪は、現在 ${MAX_NATURAL_POWER.toString()} 乗までに制限しています。`);
+        }
+        let result = cloneOrdinal(ONE);
+        let factor = cloneOrdinal(base);
+        let n = exponent;
+        while (n > 0n) {
+          if (n & 1n) result = multiplyOrdinal(result, factor);
+          n >>= 1n;
+          if (n > 0n) factor = multiplyOrdinal(factor, factor);
+          guardOrdinal(result);
+          guardOrdinal(factor);
+        }
+        return result;
+      }
+
+      function powerOrdinal(a, b) {
+        // 0^0=1 とする入力規則を含め、指定順に判定する。
+        if (isOne(a) || isZero(b)) return cloneOrdinal(ONE);
+        if (isZero(a)) return [];
+        if (isOne(b)) return cloneOrdinal(a);
+
+        if (isFiniteOrdinal(a)) {
+          const base = finiteValue(a);
+          if (isFiniteOrdinal(b)) {
+            return [{ kind: 'one', coeff: naturalPower(base, finiteValue(b)) }];
+          }
+          const split = splitFiniteTail(b);
+          const transformed = transformFiniteBaseExponent(split.limit);
+          const limitPower = makeOmegaPower(transformed);
+          if (split.finite === 0n) return limitPower;
+          const finitePart = naturalPower(base, split.finite);
+          return scaleRight(limitPower, finitePart);
+        }
+
+        if (isFiniteOrdinal(b)) {
+          return powerNaturalOrdinal(a, finiteValue(b));
+        }
+
+        const split = splitFiniteTail(b);
+        const leading = a[0];
+        const leadingExponent = leading.kind === 'omega'
+          ? cloneOrdinal(leading.exp)
+          : [{ kind: 'eps', index: cloneOrdinal(leading.index), coeff: 1n }];
+        const exponent = multiplyOrdinal(leadingExponent, split.limit);
+        const limitPower = makeOmegaPower(exponent);
+        if (split.finite === 0n) return limitPower;
+        const finitePart = powerNaturalOrdinal(a, split.finite);
+        return multiplyOrdinal(limitPower, finitePart);
+      }
+
+      function guardOrdinal(value) {
+        if (value.length > MAX_TERMS) {
+          throw new Error(`標準形の項数が多すぎます（上限 ${MAX_TERMS} 項）。`);
+        }
+        for (const term of value) {
+          if (term.coeff.toString().length > MAX_NUMBER_DIGITS) {
+            throw new Error('自然数係数が大きすぎます。');
+          }
+          if (term.kind === 'omega') guardOrdinal(term.exp);
+          if (term.kind === 'eps') guardOrdinal(term.index);
+        }
+      }
+
+      function tokenize(source) {
+        if (!source.trim()) throw new Error('式を入力してください。');
+        if (source.length > MAX_INPUT_LENGTH) throw new Error(`入力が長すぎます（上限 ${MAX_INPUT_LENGTH.toLocaleString()} 文字）。`);
+        const tokens = [];
+        let i = 0;
+        while (i < source.length) {
+          const ch = source[i];
+          if (/\s/.test(ch)) { i += 1; continue; }
+          if (/[0-9]/.test(ch)) {
+            const start = i;
+            while (i < source.length && /[0-9]/.test(source[i])) i += 1;
+            const digits = source.slice(start, i);
+            if (digits.length > MAX_NUMBER_DIGITS) throw new Error('自然数の桁数が大きすぎます。');
+            tokens.push({ type: 'number', value: BigInt(digits) });
+            continue;
+          }
+          if (ch === 'ω' || ch === 'w' || ch === 'W') { tokens.push({ type: 'omega' }); i += 1; continue; }
+          if (ch === 'ε' || ch === 'e' || ch === 'E') { tokens.push({ type: 'epsilon' }); i += 1; continue; }
+          if ('+*^(){}'.includes(ch)) { tokens.push({ type: ch }); i += 1; continue; }
+          throw new Error(`使用できない文字「${ch}」があります。入力記号を確認してください。`);
+        }
+        tokens.push({ type: 'eof' });
+        return tokens;
+      }
+
+      function parseExpression(source) {
+        const tokens = tokenize(source);
+        let position = 0;
+        let nesting = 0;
+        const peek = () => tokens[position];
+        const take = (type) => {
+          if (peek().type !== type) throw new Error(`「${type}」が必要な場所に「${peek().type}」があります。`);
+          return tokens[position++];
+        };
+
+        function parseAdd() {
+          let node = parseMul();
+          while (peek().type === '+') {
+            take('+');
+            node = { type: 'add', left: node, right: parseMul() };
+          }
+          return node;
+        }
+        function parseMul() {
+          let node = parsePower();
+          while (peek().type === '*') {
+            take('*');
+            node = { type: 'mul', left: node, right: parsePower() };
+          }
+          return node;
+        }
+        function parsePower() {
+          const left = parseAtom();
+          if (peek().type === '^') {
+            take('^');
+            return { type: 'pow', left, right: parsePower() };
+          }
+          return left;
+        }
+        function parseAtom() {
+          const token = peek();
+          if (token.type === 'number') { position += 1; return { type: 'number', value: token.value }; }
+          if (token.type === 'omega') { position += 1; return { type: 'omega' }; }
+          if (token.type === 'epsilon') {
+            position += 1;
+            if (peek().type !== '(' && peek().type !== '{') throw new Error('ε関数は e(式) または ε(式) の形で入力してください。');
+            const open = peek().type;
+            position += 1;
+            nesting += 1;
+            if (nesting > 200) throw new Error('括弧の入れ子が深すぎます。');
+            const argument = parseAdd();
+            const close = open === '(' ? ')' : '}';
+            take(close);
+            nesting -= 1;
+            return { type: 'eps', argument };
+          }
+          if (token.type === '(' || token.type === '{') {
+            position += 1;
+            nesting += 1;
+            if (nesting > 200) throw new Error('括弧の入れ子が深すぎます。');
+            const node = parseAdd();
+            take(token.type === '(' ? ')' : '}');
+            nesting -= 1;
+            return node;
+          }
+          if (token.type === 'eof') throw new Error('式の途中で入力が終わっています。');
+          throw new Error(`「${token.type}」の位置に数・ω・ε関数・括弧のいずれかが必要です。`);
+        }
+
+        const ast = parseAdd();
+        if (peek().type !== 'eof') throw new Error(`「${peek().type}」の前に演算子が必要です。`);
+        return ast;
+      }
+
+      function evaluate(ast) {
+        let result;
+        switch (ast.type) {
+          case 'number':
+            result = ast.value === 0n ? [] : [{ kind: 'one', coeff: ast.value }];
+            break;
+          case 'omega':
+            result = [{ kind: 'omega', exp: cloneOrdinal(ONE), coeff: 1n }];
+            break;
+          case 'eps':
+            result = [{ kind: 'eps', index: evaluate(ast.argument), coeff: 1n }];
+            break;
+          case 'add':
+            result = addOrdinal(evaluate(ast.left), evaluate(ast.right));
+            break;
+          case 'mul':
+            result = multiplyOrdinal(evaluate(ast.left), evaluate(ast.right));
+            break;
+          case 'pow':
+            result = powerOrdinal(evaluate(ast.left), evaluate(ast.right));
+            break;
+          default:
+            throw new Error('未対応の式です。');
+        }
+        guardOrdinal(result);
+        return result;
+      }
+
+      function ordinalToTex(value) {
+        if (isZero(value)) return '0';
+        return value.map((term) => {
+          let principal;
+          if (term.kind === 'one') principal = '';
+          else if (term.kind === 'eps') principal = `\\varepsilon_{${ordinalToTex(term.index)}}`;
+          else {
+            const exponent = ordinalToTex(term.exp);
+            principal = isOne(term.exp) ? '\\omega' : `\\omega^{${exponent}}`;
+          }
+          if (term.kind === 'one') return term.coeff.toString();
+          return term.coeff === 1n ? principal : `${principal}\\cdot ${term.coeff.toString()}`;
+        }).join('+');
+      }
+
+      function ordinalToInput(value) {
+        if (isZero(value)) return '0';
+        return value.map((term) => {
+          if (term.kind === 'one') return term.coeff.toString();
+          let principal;
+          if (term.kind === 'eps') {
+            principal = `e(${ordinalToInput(term.index)})`;
+          } else {
+            const exponent = ordinalToInput(term.exp);
+            principal = isOne(term.exp) ? 'w' : `w^(${exponent})`;
+          }
+          return term.coeff === 1n ? principal : `${principal}*${term.coeff.toString()}`;
+        }).join('+');
+      }
+
+      function evaluateInput(id) {
+        const source = document.getElementById(id).value;
+        return evaluate(parseExpression(source));
+      }
+
+      let currentResultOutput = { normal: 'ここに計算結果が表示されます。', tex: '', meta: '', status: '' };
+
+      function renderResultOutput() {
+        const mathNode = document.getElementById('result-math');
+        const statusNode = document.getElementById('result-status');
+        const mode = document.getElementById('result-output-mode').value;
+        if (window.MathJax && typeof window.MathJax.typesetClear === 'function') {
+          window.MathJax.typesetClear([mathNode]);
+        }
+        mathNode.className = `mode-${mode}`;
+        if (mode === 'math') {
+          mathNode.textContent = `\\[${currentResultOutput.tex}\\]`;
+          if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+            window.MathJax.typesetPromise([mathNode]).catch(() => {
+              statusNode.textContent = '数式表示の読み込みに失敗しました。入力・計算自体は完了しています。';
+            });
+          }
+        } else if (mode === 'tex') {
+          mathNode.textContent = currentResultOutput.tex;
+        } else {
+          mathNode.textContent = currentResultOutput.normal;
+        }
+      }
+
+      function setResult(title, tex, meta, status = '', normal = null) {
+        const titleNode = document.getElementById('result-title');
+        const metaNode = document.getElementById('result-meta');
+        const statusNode = document.getElementById('result-status');
+        titleNode.textContent = title;
+        // 内部保存するTEXコマンドから表示用の \[ \] 囲みだけを除く。
+        const rawTex = tex.trim().replace(/^\s*\\\[/, '').replace(/\\\]\s*$/, '');
+        currentResultOutput = { normal: normal === null ? rawTex : normal, tex: rawTex, meta, status };
+        metaNode.textContent = meta;
+        statusNode.textContent = status;
+        renderResultOutput();
+      }
+
+      function formatComparison(alpha, beta) {
+        const comparison = compareOrdinal(alpha, beta);
+        const relation = comparison < 0 ? '<' : comparison > 0 ? '>' : '=';
+        const label = comparison < 0 ? 'α は β より小さい' : comparison > 0 ? 'α は β より大きい' : 'α と β は等しい';
+        const tex = `\\[\\begin{aligned}\\alpha&=${ordinalToTex(alpha)}\\\\\\beta&=${ordinalToTex(beta)}\\\\&\\;\\alpha\\ ${relation}\\ \\beta\\end{aligned}\\]`;
+        return { comparison, label, tex };
+      }
+
+      function perform(action) {
+        try {
+          if (action === 'normalize-a' || action === 'normalize-b') {
+            const id = action === 'normalize-a' ? 'input-a' : 'input-b';
+            const value = evaluateInput(id);
+            const name = action === 'normalize-a' ? '\\alpha' : '\\beta';
+            setResult(`${action === 'normalize-a' ? 'α' : 'β'} の標準形`, `${name}=${ordinalToTex(value)}`, '入力式を評価し、ε関数付きCantor標準形に変換しました。', '', ordinalToInput(value));
+            return;
+          }
+
+          const alpha = evaluateInput('input-a');
+          const beta = evaluateInput('input-b');
+          const alphaTex = ordinalToTex(alpha);
+          const betaTex = ordinalToTex(beta);
+          const meta = `標準化済み入力：α = ${ordinalToInput(alpha)} ／ β = ${ordinalToInput(beta)}`;
+
+          if (action === 'compare') {
+            const result = formatComparison(alpha, beta);
+            setResult('順序比較', result.tex, `${meta}。${result.label}。`, '', `${ordinalToInput(alpha)} ${result.comparison < 0 ? '<' : result.comparison > 0 ? '>' : '='} ${ordinalToInput(beta)}`);
+            return;
+          }
+          if (action === 'subtract') {
+            const gamma = subtractOrdinal(alpha, beta);
+            const gammaTex = ordinalToTex(gamma);
+            const expression = `\\begin{aligned}\\alpha&=${alphaTex}\\\\\\beta&=${betaTex}\\\\\\gamma&=${gammaTex}\\end{aligned}`;
+            setResult('順序数の減法', expression, `${meta}。α+γ=β を満たす一意な γ を計算しました。`, '', ordinalToInput(gamma));
+            return;
+          }
+          if (action === 'divide') {
+            // 入力欄は α, β の順。商と余りは β = α·γ + δ により求める。
+            const result = divideOrdinal(beta, alpha);
+            const gammaTex = ordinalToTex(result.quotient);
+            const deltaTex = ordinalToTex(result.remainder);
+            const product = multiplyOrdinal(alpha, result.quotient);
+            const expression = `\\begin{aligned}\\alpha&=${alphaTex}\\\\\\beta&=${betaTex}\\\\\\gamma&=${gammaTex}\\\\\\delta&=${deltaTex}\\end{aligned}`;
+            setResult('商と余り', expression, `${meta}。β=α·γ+δ、δ<α を満たす一意な (γ,δ) を計算しました。`, '', `γ=${ordinalToInput(result.quotient)}\nδ=${ordinalToInput(result.remainder)}`);
+            return;
+          }
+
+          let value;
+          let title;
+          let expression;
+          if (action === 'add') {
+            value = addOrdinal(alpha, beta);
+            title = '和の標準形';
+            expression = `(${alphaTex})+(${betaTex})`;
+          } else if (action === 'multiply') {
+            value = multiplyOrdinal(alpha, beta);
+            title = '積の標準形';
+            expression = `(${alphaTex})\\cdot(${betaTex})`;
+          } else if (action === 'natural-add') {
+            value = naturalAddOrdinal(alpha, beta);
+            title = '自然和の標準形';
+            expression = `(${alphaTex})\\oplus(${betaTex})`;
+          } else if (action === 'natural-multiply') {
+            value = naturalMultiplyOrdinal(alpha, beta);
+            title = '自然積の標準形';
+            expression = `(${alphaTex})\\otimes(${betaTex})`;
+          } else if (action === 'power') {
+            value = powerOrdinal(alpha, beta);
+            title = '冪の標準形';
+            expression = `(${alphaTex})^{(${betaTex})}`;
+          } else {
+            throw new Error('操作を選択してください。');
+          }
+          setResult(title, `${expression}=${ordinalToTex(value)}`, meta, '', ordinalToInput(value));
+        } catch (error) {
+          setResult('計算できませんでした', '入力式または計算規則を確認してください。', '入力記号：自然数、w / ω、e(式) / ε(式)、+、*、^、()、{}', error instanceof Error ? error.message : String(error), '計算できませんでした');
+        }
+      }
+
+      document.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => perform(button.dataset.action));
+      });
+      document.getElementById('result-output-mode').addEventListener('change', renderResultOutput);
+
+      // 翻訳UI：文字集合の設定は翻訳元・翻訳先で共通。
+      const translationSourceType = document.getElementById('translation-source-type');
+      const translationTargetType = document.getElementById('translation-target-type');
+      const translationAlphabet = document.getElementById('translation-alphabet');
+      const translationSourceInput = document.getElementById('translation-source-input');
+      const translationTargetOutput = document.getElementById('translation-target-input');
+
+      function updateTranslationUI() {
+        const alphabet = translationAlphabet.value;
+        const ordinalAlphabet = alphabet === 'ordinal-alphabet';
+        document.getElementById('translation-common-options').hidden = false;
+        const alphabetHelp = document.getElementById('translation-alphabet-help');
+        const alphabetHelpText = {
+          hiragana: 'カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。',
+          alphabet: 'A～Z・a～zを受け付け、小文字は大文字に統一します。使用する文字はラテンアルファベット26種です。',
+          digits: '半角数字の0～9だけを使用します。先頭の0を含め、入力した数字をそのまま扱います。',
+          custom: '入力された文字のみを使用します。文字集合は「濁点・半濁点・小文字・伸ばし棒を除くひらがな／カタカナ」「大文字のみ／小文字のみのA～Z」「数字」のいずれか1種類にしてください。文字の入力順や個数は無視します。',
+          'ordinal-alphabet': '各文字を順序数として扱い、コンマで区切って入力します。使用する順序数は、指定した上限未満です。'
+        };
+        alphabetHelp.textContent = alphabetHelpText[alphabet] || '';
+        document.getElementById('translation-custom-wrap').hidden = alphabet !== 'custom';
+        document.getElementById('translation-bound-wrap').hidden = !ordinalAlphabet;
+
+        // 順序数を文字集合とする場合、gap系・冪等部分列・使用文字包含は
+        // 選択肢自体を表示しない（無効化して灰色にするのではない）。
+        [translationSourceType, translationTargetType].forEach((select) => {
+          [...select.options].forEach((option) => {
+            const unavailableForOrdinalAlphabet = translationIsGapType(option.value)
+              || option.value === 'idempotent-subsequence'
+              || option.value === 'letter-inclusion';
+            option.hidden = ordinalAlphabet && unavailableForOrdinalAlphabet;
+            option.disabled = false;
+          });
+          const selectedOption = select.selectedOptions[0];
+          if (ordinalAlphabet && selectedOption && selectedOption.hidden) {
+            select.value = 'subsequence';
+          }
+        });
+
+        const ordinalSequenceInput = translationSourceType.value !== 'ordinal' && ordinalAlphabet;
+        const sourceHelp = document.getElementById('translation-source-input-help');
+        sourceHelp.hidden = !ordinalSequenceInput;
+        sourceHelp.textContent = ordinalSequenceInput ? '順序数をコンマ区切りで入力します。' : '';
+        translationSourceInput.placeholder = translationSourceType.value === 'ordinal'
+          ? ''
+          : ordinalSequenceInput ? '順序数をコンマ区切りで入力' : '1行に1つずつ入力';
+      }
+
+      function translationIsGapType(type) {
+        return type === 'right-gap' || type === 'right-weak-gap' || type === 'left-gap' || type === 'left-weak-gap';
+      }
+
+      function parseTranslationOrdinal(source) {
+        return evaluate(parseExpression(source));
+      }
+
+      function normalizeTranslationHiragana(source) {
+        // 濁点・半濁点を分解して取り除き、カタカナをひらがなへ寄せる。
+        let normalized = '';
+        for (const original of source.normalize('NFD')) {
+          if (original === '\u3099' || original === '\u309A' || original === 'ー') continue;
+          const code = original.codePointAt(0);
+          normalized += code >= 0x30A1 && code <= 0x30F6
+            ? String.fromCodePoint(code - 0x60)
+            : original;
+        }
+        const smallKana = {
+          'ぁ':'あ', 'ぃ':'い', 'ぅ':'う', 'ぇ':'え', 'ぉ':'お',
+          'っ':'つ', 'ゃ':'や', 'ゅ':'ゆ', 'ょ':'よ', 'ゎ':'わ',
+          'ゕ':'か', 'ゖ':'け'
+        };
+        return [...normalized.normalize('NFC')].map((ch) => smallKana[ch] || ch).join('');
+      }
+
+      const translationHiraganaSet = new Set([...Array.from('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんゐゑ')]);
+
+      function validateTranslationString(line, alphabet) {
+        if (alphabet === 'hiragana') {
+          const normalized = normalizeTranslationHiragana(line);
+          return [...normalized].every((ch) => translationHiraganaSet.has(ch));
+        }
+        if (alphabet === 'alphabet') {
+          return [...line].every((ch) => /^[A-Za-z]$/.test(ch));
+        }
+        if (alphabet === 'digits') {
+          return [...line].every((ch) => /^[0-9]$/.test(ch));
+        }
+        if (alphabet === 'custom') {
+          const custom = new Set([...document.getElementById('translation-custom').value]);
+          return [...line].every((ch) => custom.has(ch));
+        }
+        return true;
+      }
+
+      function parseTranslationOrdinalSequence(line, ordinalBound) {
+        const entries = line.split(',');
+        if (!entries.length || entries.some((entry) => !entry.trim())) {
+          throw new Error('入力が空の順序数要素を含んでいます。');
+        }
+        const values = entries.map((entry) => parseTranslationOrdinal(entry.trim()));
+        if (ordinalBound && values.some((value) => compareOrdinal(value, ordinalBound) >= 0)) {
+          const error = new Error('上限以上の順序数が含まれています。');
+          error.code = 'ORDINAL_BOUND';
+          throw error;
+        }
+        return values;
+      }
+
+      function validateTranslationLine(line, sourceType, alphabet, ordinalBound) {
+        // 末尾文字一致の空列は正当な入力（対応する順序数は0）。
+        if (!line.trim() && sourceType === 'same-last') return null;
+        if (!line.trim()) return '';
+        if (sourceType === 'ordinal') {
+          try {
+            parseTranslationOrdinal(line);
+            return null;
+          } catch (_) {
+            return 'Error : 入力が順序数ではありません';
+          }
+        }
+        if (alphabet === 'ordinal-alphabet') {
+          try {
+            parseTranslationOrdinalSequence(line, ordinalBound);
+            return null;
+          } catch (error) {
+            return error && error.code === 'ORDINAL_BOUND'
+              ? 'Error : 入力の順序数列に上限以上の順序数が含まれています'
+              : 'Error : 入力が順序数列ではありません';
+          }
+        }
+        if (!validateTranslationString(line, alphabet)) {
+          return 'Error : 文字集合にない文字が含まれてます';
+        }
+        return null;
+      }
+
+      const translationKanaOrder = [...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんゐゑ'];
+      const translationKanaRank = new Map(translationKanaOrder.map((ch, index) => [ch, index]));
+
+      function normalizeTranslationString(line, alphabet) {
+        if (alphabet === 'hiragana') return normalizeTranslationHiragana(line);
+        if (alphabet === 'alphabet') return line.toUpperCase();
+        return line;
+      }
+
+      function translationCustomOrderKind() {
+        const chars = [...new Set([...document.getElementById('translation-custom').value])];
+        if (chars.length && chars.every((ch) => /^[0-9]$/.test(ch))) return 'digits';
+        if (chars.length && chars.every((ch) => /^[A-Z]$/.test(ch))) return 'alphabet-upper';
+        if (chars.length && chars.every((ch) => /^[a-z]$/.test(ch))) return 'alphabet-lower';
+        if (chars.length && chars.every((ch) => {
+          const normalized = normalizeTranslationHiragana(ch);
+          return [...normalized].length === 1 && translationHiraganaSet.has(normalized);
+        })) return 'hiragana';
+        return 'codepoint';
+      }
+
+      function translationCharacterRank(ch, alphabet, customOrderKind) {
+        if (alphabet === 'hiragana' || customOrderKind === 'hiragana') {
+          const normalized = normalizeTranslationHiragana(ch);
+          return translationKanaRank.has(normalized) ? translationKanaRank.get(normalized) : ch.codePointAt(0);
+        }
+        if (alphabet === 'alphabet') return ch.toUpperCase().charCodeAt(0) - 65;
+        if (alphabet === 'digits' || customOrderKind === 'digits') return ch.charCodeAt(0) - 48;
+        if (customOrderKind === 'alphabet-upper' || customOrderKind === 'alphabet-lower') {
+          return ch.toLowerCase().charCodeAt(0) - 97;
+        }
+        return ch.codePointAt(0);
+      }
+
+      function sortTranslationCharactersDescending(chars, alphabet) {
+        const customOrderKind = alphabet === 'custom' ? translationCustomOrderKind() : '';
+        return [...chars].sort((a, b) =>
+          translationCharacterRank(b, alphabet, customOrderKind)
+          - translationCharacterRank(a, alphabet, customOrderKind)
+        );
+      }
+
+      // 文字集合を、その文字集合で使う順序に並べた配列として返す。
+      // ユーザー定義の場合も入力順は使わず、ひらがな・アルファベット・数字の自然な順序にする。
+      function translationOrderedAlphabet(alphabet) {
+        if (alphabet === 'hiragana') return [...translationKanaOrder];
+        if (alphabet === 'alphabet') return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+        if (alphabet === 'digits') return [...'0123456789'];
+        if (alphabet === 'custom') {
+          const chars = [...new Set([...document.getElementById('translation-custom').value])];
+          const customOrderKind = translationCustomOrderKind();
+          return chars.sort((a, b) => {
+            const rankDifference = translationCharacterRank(a, alphabet, customOrderKind)
+              - translationCharacterRank(b, alphabet, customOrderKind);
+            // 同じ五十音順位になるひらがな・カタカナが混在しても、入力順に左右されないようにする。
+            return rankDifference || a.codePointAt(0) - b.codePointAt(0);
+          });
+        }
+        return [];
+      }
+
+      // 順序数 α を末尾文字一致の列へ移す。0 は空列、それ以外は 1+γ=α
+      // を満たす左差 γ を添字として使う。
+      function translationOrdinalToSameLast(ordinal, alphabet) {
+        if (isZero(ordinal)) return '';
+        const index = subtractOrdinal(ONE, ordinal);
+        if (alphabet === 'ordinal-alphabet') return ordinalToInput(index);
+        if (!isFiniteOrdinal(index)) {
+          throw new Error('有限文字集合の添字ではありません。');
+        }
+        const symbols = translationOrderedAlphabet(alphabet);
+        const rank = finiteValue(index);
+        if (rank >= BigInt(symbols.length)) {
+          throw new Error('文字集合の範囲外です。');
+        }
+        return symbols[Number(rank)];
+      }
+
+      // 末尾文字一致の列を順序数へ移す。空列は0、非空なら末尾の文字の順位 a に対して 1+a。
+      function translationSameLastToOrdinal(line, alphabet, ordinalBound) {
+        if (!line.trim()) return [];
+        if (alphabet === 'ordinal-alphabet') {
+          const values = parseTranslationOrdinalSequence(line, ordinalBound);
+          if (!values.length) return [];
+          return addOrdinal(ONE, values[values.length - 1]);
+        }
+        const normalized = normalizeTranslationString(line, alphabet);
+        const chars = [...normalized];
+        if (!chars.length) return [];
+        const last = chars[chars.length - 1];
+        const symbols = translationOrderedAlphabet(alphabet);
+        const customOrderKind = alphabet === 'custom' ? translationCustomOrderKind() : '';
+        const rank = symbols.findIndex((symbol) => {
+          if (alphabet === 'hiragana') return normalizeTranslationHiragana(symbol) === last;
+          if (alphabet === 'alphabet') return symbol === last.toUpperCase();
+          return symbol === last;
+        });
+        if (rank < 0) throw new Error('末尾文字の順位を取得できません。');
+        return addOrdinal(ONE, translationFiniteOrdinal(BigInt(rank)));
+      }
+
+      // 使用文字の包含を自然数（2進ビット集合）として符号化する。
+      // 文字順位は0始まり。重複文字は「使用された文字」の集合として一度だけ数える。
+      function translationOrdinalToLetterInclusion(ordinal, alphabet) {
+        if (!isFiniteOrdinal(ordinal)) {
+          throw new Error('使用文字の包含では自然数のみを文字列に変換できます。');
+        }
+        let bits = finiteValue(ordinal);
+        const symbols = translationOrderedAlphabet(alphabet);
+        const selected = [];
+        let index = 0;
+        while (bits > 0n) {
+          if ((bits & 1n) === 1n) {
+            if (index >= symbols.length) {
+              throw new Error('文字集合の範囲外です。');
+            }
+            selected.push(symbols[index]);
+          }
+          bits >>= 1n;
+          index += 1;
+        }
+        // 添字の昇順で取り出した文字を、五十音順・アルファベット順等の降順にする。
+        return selected.reverse().join('');
+      }
+
+      function translationLetterInclusionToOrdinal(line, alphabet) {
+        const normalized = normalizeTranslationString(line, alphabet);
+        const symbols = translationOrderedAlphabet(alphabet);
+        const uniqueCharacters = [...new Set([...normalized])];
+        let value = 0n;
+        for (const ch of uniqueCharacters) {
+          const rank = symbols.findIndex((symbol) => {
+            if (alphabet === 'hiragana') return normalizeTranslationHiragana(symbol) === ch;
+            if (alphabet === 'alphabet') return symbol === ch.toUpperCase();
+            return symbol === ch;
+          });
+          if (rank < 0) throw new Error('文字集合にない文字が含まれてます。');
+          value += 1n << BigInt(rank);
+        }
+        return translationFiniteOrdinal(value);
+      }
+
+      // 出力形式ごとの限界順序数を計算する。
+      const TRANSLATION_OMEGA = [{ kind: 'omega', exp: cloneOrdinal(ONE), coeff: 1n }];
+      const TRANSLATION_TWO = [{ kind: 'one', coeff: 2n }];
+
+      function translationFiniteOrdinal(n) {
+        return n === 0n ? [] : [{ kind: 'one', coeff: n }];
+      }
+
+      function translationOmegaPower(exponent) {
+        return powerOrdinal(TRANSLATION_OMEGA, exponent);
+      }
+
+      // ε数の直後に有限尾部が付いている場合も、末尾を除いた部分がε数なら a+1 とする。
+      function translationHat(value) {
+        const split = splitFiniteTail(value);
+        const core = split.limit;
+        if (core.length === 1 && core[0].kind === 'eps' && core[0].coeff === 1n) {
+          return addOrdinal(value, ONE);
+        }
+        return cloneOrdinal(value);
+      }
+
+      function translationAlphabetOrdinal() {
+        const alphabet = translationAlphabet.value;
+        if (alphabet === 'hiragana') return { value: translationFiniteOrdinal(BigInt(translationHiraganaSet.size)), unbounded: false };
+        if (alphabet === 'alphabet') return { value: translationFiniteOrdinal(26n), unbounded: false };
+        if (alphabet === 'digits') return { value: translationFiniteOrdinal(10n), unbounded: false };
+        if (alphabet === 'custom') {
+          const count = BigInt(new Set([...document.getElementById('translation-custom').value]).size);
+          return { value: translationFiniteOrdinal(count), unbounded: false };
+        }
+        const boundText = document.getElementById('translation-bound').value.trim();
+        if (!boundText) return { value: null, unbounded: true };
+        try {
+          return { value: parseTranslationOrdinal(boundText), unbounded: false };
+        } catch (_) {
+          // 空欄・不正な上限は、サイトの全対象範囲（φ₂(0)未満）を意味する。
+          return { value: null, unbounded: true };
+        }
+      }
+
+      function translationGapTooLarge(inputOrdinal, alpha, weak) {
+        if (isZero(alpha)) return compareOrdinal(inputOrdinal, ONE) >= 0;
+        if (isOne(alpha)) return compareOrdinal(inputOrdinal, TRANSLATION_OMEGA) >= 0;
+        if (!isFiniteOrdinal(alpha)) {
+          throw new Error('この出力形式では無限の文字集合に対する限界順序数が定義されていません。');
+        }
+        const count = finiteValue(alpha);
+        // 有限 a に対する n(a), n′(a) は ε₀ 未満。入力が ε₀ 以上なら直ちに限界以上。
+        const epsilonZero = [{ kind: 'eps', index: [], coeff: 1n }];
+        if (compareOrdinal(inputOrdinal, epsilonZero) >= 0) return true;
+        let n = cloneOrdinal(TRANSLATION_OMEGA); // n(1)=ω
+        const lastGapIndex = weak ? count - 1n : count;
+        for (let k = 2n; k <= lastGapIndex; k += 1n) {
+          n = multiplyOrdinal(translationOmegaPower(translationOmegaPower(n)), n);
+          // 後続の n(k) および n′(k+1) はさらに大きいので、ここで安全に打ち切れる。
+          if (compareOrdinal(inputOrdinal, n) < 0) return false;
+          if (k >= 10000n && k < lastGapIndex) {
+            throw new Error('限界順序数の反復回数が多すぎるため計算できません。');
+          }
+        }
+        if (!weak) return compareOrdinal(inputOrdinal, n) >= 0;
+        const weakLimit = translationOmegaPower(translationOmegaPower(n));
+        return compareOrdinal(inputOrdinal, weakLimit) >= 0;
+      }
+
+      function translationOutputLimit(targetType, alpha) {
+        if (targetType === 'subsequence') {
+          if (isZero(alpha)) return cloneOrdinal(ONE);
+          const exponent = isFiniteOrdinal(alpha)
+            ? translationFiniteOrdinal(finiteValue(alpha) - 1n)
+            : translationHat(alpha);
+          return translationOmegaPower(translationOmegaPower(exponent));
+        }
+        if (targetType === 'commutative-subsequence') {
+          // α=Σ ω^β c の各項について、指数 β にだけ hat を適用し、係数 c は保持する。
+          let alphaPrime = [];
+          for (const term of alpha) {
+            const exponent = principalExponent(term);
+            const contribution = makeOmegaPower(translationHat(exponent));
+            contribution[0].coeff = term.coeff;
+            alphaPrime = addOrdinal(alphaPrime, contribution);
+          }
+          return translationOmegaPower(alphaPrime);
+        }
+        if (targetType === 'idempotent-subsequence') {
+          if (isZero(alpha)) return cloneOrdinal(ONE);
+          if (isOne(alpha)) return [{ kind: 'one', coeff: 2n }];
+          if (!isFiniteOrdinal(alpha)) throw new Error('冪等部分列の無限文字集合に対する限界順序数は未定義です。');
+          const exponent = translationFiniteOrdinal(finiteValue(alpha) - 2n);
+          return translationOmegaPower(translationOmegaPower(exponent));
+        }
+        if (targetType === 'letter-inclusion') {
+          return powerOrdinal(TRANSLATION_TWO, alpha);
+        }
+        if (targetType === 'same-last') {
+          return addOrdinal(ONE, alpha);
+        }
+        return null;
+      }
+
+      function translationCapacityError(inputOrdinal, targetType, alphaInfo, inputIsOrdinal = true) {
+        // 上限未指定・不正の場合は全順序数（φ₂(0)未満）が文字集合。
+        // 選択可能な順序数文字集合向け形式では、その限界はこの計算機の全範囲以上。
+        if (alphaInfo.unbounded) return null;
+        let tooLarge;
+        if (targetType === 'right-gap' || targetType === 'left-gap') {
+          tooLarge = translationGapTooLarge(inputOrdinal, alphaInfo.value, false);
+        } else if (targetType === 'right-weak-gap' || targetType === 'left-weak-gap') {
+          tooLarge = translationGapTooLarge(inputOrdinal, alphaInfo.value, true);
+        } else {
+          const limit = translationOutputLimit(targetType, alphaInfo.value);
+          if (limit === null) return null;
+          tooLarge = compareOrdinal(inputOrdinal, limit) >= 0;
+        }
+        const subject = inputIsOrdinal ? '入力された順序数' : '入力された列に対応する順序数';
+        return tooLarge
+          ? `Error : ${subject}が大きすぎて出力形式に対応する列が存在しません`
+          : null;
+      }
+
+      // 左端の主項から ω の冪を1段だけ剥がす対数。
+      // ε数は固定点なので、そのまま返す。
+      function translationOrdinalLog(value) {
+        if (isZero(value) || isFiniteOrdinal(value)) return [];
+        const leading = value[0];
+        if (leading.kind === 'eps') {
+          return [{ kind: 'eps', index: cloneOrdinal(leading.index), coeff: 1n }];
+        }
+        if (leading.kind === 'omega') return cloneOrdinal(leading.exp);
+        return [];
+      }
+
+      function translationOrdinalDoubleLog(value) {
+        return translationOrdinalLog(translationOrdinalLog(value));
+      }
+
+      // 先行順序数の「前者」。subtractOrdinal(1, x) は左差であり、
+      // 無限順序数では x のままになるため、後続順序数の前者は別に取る。
+      function translationOrdinalPredecessor(value) {
+        const split = splitFiniteTail(value);
+        if (split.finite === 0n) {
+          throw new Error('log(log(a)) が後続順序数ではありません。');
+        }
+        return addOrdinal(split.limit, translationFiniteOrdinal(split.finite - 1n));
+      }
+
+      function translationEpsilonAlphabetBase(alphaInfo) {
+        if (alphaInfo.unbounded || !alphaInfo.value) return null;
+        const split = splitFiniteTail(alphaInfo.value);
+        if (split.limit.length === 1
+          && split.limit[0].kind === 'eps'
+          && split.limit[0].coeff === 1n) {
+          return cloneOrdinal(split.limit);
+        }
+        return null;
+      }
+
+      function translationOrdinalSmallSymbol(value) {
+        if (isZero(value)) return [];
+        // ε数 E 未満の範囲では、有限値だけ1を引き、無限値はそのまま文字にする。
+        const symbol = isFiniteOrdinal(value)
+          ? subtractOrdinal(ONE, value)
+          : cloneOrdinal(value);
+        return [symbol];
+      }
+
+      function translationOrdinalSequenceOutput(symbols, alphabet) {
+        const output = alphabet === 'ordinal-alphabet'
+          ? symbols.map((symbol) => ordinalToInput(symbol)).join(',')
+          : symbols.join('');
+        if (output.length > MAX_OUTPUT_DIGITS) {
+          const error = new Error('変換結果の文字数が大きすぎて計算できません。');
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+        return output;
+      }
+
+      // 順序数 a を部分列へ符号化する。ordinal-alphabet の場合、内部では
+      // 文字（順序数）を配列で保持し、最後にコンマ区切りで出力する。
+      function translationOrdinalToSubsequence(ordinal, alphabet, alphaInfo) {
+        const epsilonBase = alphabet === 'ordinal-alphabet'
+          ? translationEpsilonAlphabetBase(alphaInfo)
+          : null;
+        const ordinaryAlphabet = alphabet === 'ordinal-alphabet'
+          ? null
+          : translationOrderedAlphabet(alphabet);
+        const MAX_SEQUENCE_SYMBOLS = 50000;
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+
+        function makeSingleSymbol(indexOrdinal) {
+          if (alphabet === 'ordinal-alphabet') {
+            return [cloneOrdinal(indexOrdinal)];
+          }
+          if (!isFiniteOrdinal(indexOrdinal)) {
+            throw new Error('文字の番号が有限範囲ではありません。');
+          }
+          const index = finiteValue(indexOrdinal);
+          if (index >= BigInt(ordinaryAlphabet.length)) {
+            throw new Error('文字集合に対応する文字がありません。');
+          }
+          return [ordinaryAlphabet[Number(index)]];
+        }
+
+        function concatParts(parts) {
+          const result = [];
+          for (const part of parts) {
+            if (result.length + part.length > MAX_SEQUENCE_SYMBOLS) {
+              const error = new Error('変換結果の列が大きすぎて計算できません。');
+              error.code = 'TRANSLATION_LIMIT';
+              throw error;
+            }
+            result.push(...part);
+          }
+          return result;
+        }
+
+        function encode(value, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            const error = new Error('再帰回数が多すぎて変換を計算できません。');
+            error.code = 'TRANSLATION_LIMIT';
+            throw error;
+          }
+          if (isZero(value)) return [];
+
+          if (epsilonBase) {
+            const epsilonOrder = compareOrdinal(value, epsilonBase);
+            if (epsilonOrder < 0) return translationOrdinalSmallSymbol(value);
+
+            const threshold = translationOmegaPower(
+              translationOmegaPower(addOrdinal(epsilonBase, ONE))
+            );
+            if (compareOrdinal(value, threshold) < 0) {
+              // E ≤ a < ω^(ω^(E+1))：S(a/E) の後ろに、余りそのものを表す順序数文字を1つ付ける。
+              // ここでは S(余り) を再帰的に展開せず、有限余りでも 1 を引かない。
+              const division = divideOrdinal(value, epsilonBase);
+              return concatParts([
+                encode(division.quotient, depth + 1),
+                [cloneOrdinal(division.remainder)]
+              ]);
+            }
+
+            // a ≥ ω^(ω^(E+1))：log(log(a)) は後続順序数。
+            const doubleLog = translationOrdinalDoubleLog(value);
+            const b = translationOrdinalPredecessor(doubleLog);
+            const divisor = translationOmegaPower(
+              translationOmegaPower(addOrdinal(b, ONE))
+            );
+            const division = divideOrdinal(value, divisor);
+            if (isZero(division.quotient)) {
+              throw new Error('商が0になり、部分列への再帰展開を続けられません。');
+            }
+            // b は E+n 未満の順序数文字そのもの。
+            if (compareOrdinal(b, alphaInfo.value) >= 0) {
+              const error = new Error('出力列の文字が文字集合の上限以上です。');
+              error.code = 'TRANSLATION_LIMIT';
+              throw error;
+            }
+            return concatParts([
+              encode(subtractOrdinal(ONE, division.quotient), depth + 1),
+              [cloneOrdinal(b)],
+              encode(division.remainder, depth + 1)
+            ]);
+          }
+
+          // ε数+自然数型の上限を持たない文字集合：有限順序数は先頭文字を a 個並べる。
+          if (isFiniteOrdinal(value)) {
+            const count = finiteValue(value);
+            if (count > BigInt(MAX_SEQUENCE_SYMBOLS)) {
+              const error = new Error('変換結果の列が大きすぎて計算できません。');
+              error.code = 'TRANSLATION_LIMIT';
+              throw error;
+            }
+            const firstSymbol = alphabet === 'ordinal-alphabet'
+              ? [cloneOrdinal(ZERO)]
+              : (ordinaryAlphabet.length ? [ordinaryAlphabet[0]] : []);
+            if (count > 0n && firstSymbol.length === 0) {
+              const error = new Error('文字集合に対応する文字がありません。');
+              error.code = 'TRANSLATION_LIMIT';
+              throw error;
+            }
+            return Array.from({ length: Number(count) }, () =>
+              alphabet === 'ordinal-alphabet' ? cloneOrdinal(firstSymbol[0]) : firstSymbol[0]
+            );
+          }
+
+          // a ≥ ω：S(q−1), 1+log(log(a)), S(r) を連結する。
+          const doubleLog = translationOrdinalDoubleLog(value);
+          const divisor = translationOmegaPower(translationOmegaPower(doubleLog));
+          const division = divideOrdinal(value, divisor);
+          if (isZero(division.quotient)) {
+            throw new Error('商が0になり、部分列への再帰展開を続けられません。');
+          }
+          const middleOrdinal = addOrdinal(ONE, doubleLog);
+          return concatParts([
+            encode(subtractOrdinal(ONE, division.quotient), depth + 1),
+            makeSingleSymbol(middleOrdinal),
+            encode(division.remainder, depth + 1)
+          ]);
+        }
+
+        return translationOrdinalSequenceOutput(encode(ordinal, 0), alphabet);
+      }
+
+      // k 文字の右gap部分列の極大順序型 g_k。
+      // g_0=1, g_1=ω, g_{k+1}=ω^(ω^(g_k))·g_k。
+      function translationRightGapBound(k) {
+        if (!Number.isInteger(k) || k < 0) throw new Error('文字数 k が不正です。');
+        if (k === 0) return cloneOrdinal(ONE);
+        let bound = cloneOrdinal(TRANSLATION_OMEGA);
+        for (let i = 1; i < k; i += 1) {
+          bound = multiplyOrdinal(translationOmegaPower(translationOmegaPower(bound)), bound);
+        }
+        return bound;
+      }
+
+      // 規則2/3の境界 h_k = ω^(ω^(g_{k-1}))。
+      // 極大順序型 g_k = h_k · g_{k-1} とは区別する。
+      function translationRightGapThreshold(k) {
+        if (!Number.isInteger(k) || k < 1) throw new Error('文字数 k が不正です。');
+        const previousBound = translationRightGapBound(k - 1);
+        return translationOmegaPower(translationOmegaPower(previousBound));
+      }
+
+      // 順序数 a を k 文字の右gap部分列へ符号化する S_k(a)。
+      // 返り値は文字順位の配列として再帰計算し、最後に文字列へ変換する。
+      function translationOrdinalToRightGap(ordinal, alphabet) {
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const k = orderedAlphabet.length;
+        const MAX_SEQUENCE_SYMBOLS = 50000;
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+        const boundCache = new Map([[0, cloneOrdinal(ONE)], [1, cloneOrdinal(TRANSLATION_OMEGA)]]);
+
+        function getBound(count) {
+          if (boundCache.has(count)) return boundCache.get(count);
+          for (let index = 2; index <= count; index += 1) {
+            if (boundCache.has(index)) continue;
+            const previous = boundCache.get(index - 1);
+            const next = multiplyOrdinal(translationOmegaPower(translationOmegaPower(previous)), previous);
+            boundCache.set(index, next);
+          }
+          return boundCache.get(count);
+        }
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_LIMIT';
+          return error;
+        }
+
+        function append(parts) {
+          let length = 0;
+          for (const part of parts) {
+            length += part.length;
+            if (length > MAX_SEQUENCE_SYMBOLS) {
+              throw limitError('右gap部分列の出力が長すぎて計算できません。');
+            }
+          }
+          const result = [];
+          for (const part of parts) result.push(...part);
+          return result;
+        }
+
+        function unrestrictedSubsequenceSymbols(value) {
+          const encoded = translationOrdinalToSubsequence(value, 'ordinal-alphabet', { value: null, unbounded: true });
+          if (!encoded) return [];
+          return encoded.split(',').map((symbol) => parseTranslationOrdinal(symbol));
+        }
+
+        function encode(value, letterCount, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            throw limitError('右gap部分列の再帰回数が多すぎて計算できません。');
+          }
+          // 文字が0種類なら空列しかない。S_0 の定義域は g_0=1 未満なので a=0 のみ。
+          if (letterCount === 0) {
+            if (isZero(value)) return [];
+            throw new Error('0文字の右gap部分列では正の順序数を符号化できません。');
+          }
+          if (isZero(value)) return [];
+
+          // 1. a<ω なら、最小文字を a 個並べる。
+          if (isFiniteOrdinal(value)) {
+            const count = finiteValue(value);
+            if (count > BigInt(MAX_SEQUENCE_SYMBOLS)) {
+              throw limitError('右gap部分列の出力が長すぎて計算できません。');
+            }
+            return Array(Number(count)).fill(0);
+          }
+
+          // 規則2/3の境界は g_k ではなく h_k=ω^(ω^(g_{k-1}))。
+          // g_k=h_k·g_{k-1} は翻訳可能範囲の上限として別に使われる。
+          const threshold = translationOmegaPower(translationOmegaPower(getBound(letterCount - 1)));
+          const belowThreshold = compareOrdinal(value, threshold) < 0;
+
+          // 2. ω≤a<h_k。制限なし部分列の各順序数文字 β を S_{k-1}(β) に移し、
+          // それぞれの先頭に最小文字を置き、残りの文字順位を1つずつ上げる。
+          if (belowThreshold) {
+            const ordinalSequence = unrestrictedSubsequenceSymbols(value);
+            const parts = [];
+            let accumulatedLength = 0;
+            for (const symbol of ordinalSequence) {
+              const lowerWord = encode(symbol, letterCount - 1, depth + 1);
+              const part = [0, ...lowerWord.map((rank) => rank + 1)];
+              accumulatedLength += part.length;
+              if (accumulatedLength > MAX_SEQUENCE_SYMBOLS) {
+                throw limitError('右gap部分列の出力が長すぎて計算できません。');
+              }
+              parts.push(part);
+            }
+            return append(parts);
+          }
+
+          // 3. a≥h_k。a=h_k·q+r と分け、S_{k-1}(q) の文字を1つ上げて S_k(r) に続ける。
+          const division = divideOrdinal(value, threshold);
+          if (isZero(division.quotient)) {
+            throw new Error('右gap部分列の除算で商が0になりました。');
+          }
+          const quotientWord = encode(division.quotient, letterCount - 1, depth + 1)
+            .map((rank) => rank + 1);
+          const remainderWord = encode(division.remainder, letterCount, depth + 1);
+          return append([quotientWord, remainderWord]);
+        }
+
+        if (k === 0 && compareOrdinal(ordinal, ONE) >= 0) {
+          throw limitError('空の文字集合に対応する列がありません。');
+        }
+        const ranks = encode(ordinal, k, 0);
+        return ranks.map((rank) => orderedAlphabet[rank]).join('');
+      }
+
+      // 順序数 a を可換部分列へ符号化する S_t(a)。
+      // 文字集合の順序型 t は、通常の文字集合なら有限の文字数、順序数文字集合なら上限。
+      function translationOrdinalToCommutativeSubsequence(ordinal, alphabet, alphaInfo) {
+        const t = alphaInfo.unbounded ? null : cloneOrdinal(alphaInfo.value);
+        const orderedAlphabet = alphabet === 'ordinal-alphabet'
+          ? null
+          : translationOrderedAlphabet(alphabet);
+        const MAX_SEQUENCE_SYMBOLS = 50000;
+        const MAX_RECURSION_DEPTH = 1200;
+        const MAX_DIVISION_DIGITS = 1200;
+        let calls = 0;
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_LIMIT';
+          return error;
+        }
+
+        function appendParts(parts) {
+          const result = [];
+          for (const part of parts) {
+            if (result.length + part.length > MAX_SEQUENCE_SYMBOLS) {
+              throw limitError('変換結果の列が大きすぎて計算できません。');
+            }
+            result.push(...part.map(cloneOrdinal));
+          }
+          return result;
+        }
+
+        function isEpsilonOrdinal(value) {
+          return value.length === 1 && value[0].kind === 'eps' && value[0].coeff === 1n;
+        }
+
+        function isEpsilonPlusFinite(value) {
+          const split = splitFiniteTail(value);
+          return split.limit.length === 1
+            && split.limit[0].kind === 'eps'
+            && split.limit[0].coeff === 1n;
+        }
+
+        // ω^(ε+n) 型の主項かどうか。εそのものは別の表現（kind='eps'）になる。
+        function isOmegaEpsilonPlusFiniteTerm(term) {
+          return term.kind === 'omega' && isEpsilonPlusFinite(term.exp);
+        }
+
+        function hasExceptionalPrincipalTerm(base) {
+          return base.some((term) => term.kind === 'eps' || isOmegaEpsilonPlusFiniteTerm(term));
+        }
+
+        function isSingleOmegaEpsilonPlusPositiveFinite(base) {
+          if (base.length !== 1 || base[0].kind !== 'omega' || base[0].coeff !== 1n) return false;
+          const split = splitFiniteTail(base[0].exp);
+          return split.limit.length === 1
+            && split.limit[0].kind === 'eps'
+            && split.limit[0].coeff === 1n
+            && split.finite > 0n;
+        }
+
+        function outputSymbols(symbols) {
+          if (symbols.length > MAX_SEQUENCE_SYMBOLS) {
+            throw limitError('変換結果の列が大きすぎて計算できません。');
+          }
+          if (alphabet === 'ordinal-alphabet') {
+            return symbols.map((symbol) => ordinalToInput(symbol)).join(',');
+          }
+          const chars = [];
+          for (const symbol of symbols) {
+            if (!isFiniteOrdinal(symbol)) {
+              throw limitError('有限文字集合に対応しない順序数文字が生成されました。');
+            }
+            const index = finiteValue(symbol);
+            if (index >= BigInt(orderedAlphabet.length)) {
+              throw limitError('出力文字が文字集合の範囲外です。');
+            }
+            chars.push(orderedAlphabet[Number(index)]);
+          }
+          return chars.join('');
+        }
+
+        function repeatSymbol(symbol, count, output) {
+          if (count > BigInt(MAX_SEQUENCE_SYMBOLS - output.length)) {
+            throw limitError('変換結果の列が大きすぎて計算できません。');
+          }
+          for (let i = 0n; i < count; i += 1n) output.push(cloneOrdinal(symbol));
+        }
+
+        function encodeEpsilonBase(value, epsilonBase, depth) {
+          if (isZero(value)) return [];
+          const digits = [];
+          let current = cloneOrdinal(value);
+          while (true) {
+            if (digits.length >= MAX_DIVISION_DIGITS) {
+              throw limitError('ε数を基数とする展開の桁数が多すぎます。');
+            }
+            const division = divideOrdinal(current, epsilonBase);
+            digits.push(cloneOrdinal(division.remainder));
+            if (isZero(division.quotient)) break;
+            if (compareOrdinal(division.quotient, current) >= 0) {
+              throw new Error('ε数による商の反復が減少しません。');
+            }
+            current = cloneOrdinal(division.quotient);
+          }
+
+          // digits=[a_0,...,a_n]、b_n は左からの差 a_n-1。
+          const topDigit = digits[digits.length - 1];
+          const bTop = subtractOrdinal(ONE, topDigit);
+          const result = [];
+          for (let k = 0; k < digits.length; k += 1) {
+            let symbol = cloneOrdinal(bTop);
+            for (let j = digits.length - 2; j >= k; j -= 1) {
+              symbol = addOrdinal(symbol, digits[j]);
+            }
+            result.push(symbol);
+          }
+          return result;
+        }
+
+        function encode(value, base, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            throw limitError('再帰回数が多すぎて変換を計算できません。');
+          }
+          // S_0(a) は a の値によらず空列。特に分岐5で y=0 となる場合、
+          // 商側 S_y(商) を空列にするため、value=0 の判定より先に置く。
+          if (base !== null && isZero(base)) return [];
+          if (isZero(value)) return [];
+
+          // 上限未指定の場合は、例外的な主項を含まない基底と同じ規則で符号化する。
+          // したがって入力順序数の加法標準形の各主項から指数を取り、係数回だけ並べる。
+
+          // 3. t がε数。
+          if (base !== null && isEpsilonOrdinal(base)) {
+            return encodeEpsilonBase(value, base, depth);
+          }
+
+          // 4. t=ω^(ε+n), n>0。t' は指数の前者を使って ω^(ε+n-1) とする。
+          // 分岐の境界・除数は ω^(t') ではなく ω^t。
+          if (base !== null && isSingleOmegaEpsilonPlusPositiveFinite(base)) {
+            const exponent = principalExponent(base[0]);
+            const previousExponent = translationOrdinalPredecessor(exponent);
+            const tPrime = translationOmegaPower(previousExponent);
+            const threshold = translationOmegaPower(base);
+            if (compareOrdinal(value, threshold) < 0) {
+              return encode(value, tPrime, depth + 1);
+            }
+            const division = divideOrdinal(value, threshold);
+            // この分岐は同じ t の商に再帰するため、商が元の順序数以上なら
+            // 有限列への再帰展開が減少しない。無限再帰にせず、理由を明示して停止する。
+            if (!isZero(division.quotient) && compareOrdinal(division.quotient, value) >= 0) {
+              const error = new Error('商が入力順序数より小さくならず、可換部分列への再帰展開が停止しません。');
+              error.code = 'TRANSLATION_NONDECREASING';
+              throw error;
+            }
+            const quotientSymbols = encode(division.quotient, base, depth + 1);
+            const shiftedQuotient = quotientSymbols.map((symbol) => addOrdinal(tPrime, symbol));
+            const remainderSymbols = encode(division.remainder, tPrime, depth + 1);
+            return appendParts([shiftedQuotient, remainderSymbols]);
+          }
+
+          // 2. t の加法標準形に例外的な主項がなければ、各主項から ω を1段剥がし、
+          // 係数回だけ同じ文字を並べる。有限部分は 0 の反復になる。
+          if (base === null || !hasExceptionalPrincipalTerm(base)) {
+            const result = [];
+            for (const term of value) {
+              const symbol = principalExponent(term);
+              repeatSymbol(symbol, term.coeff, result);
+            }
+            return result;
+          }
+
+          // 5. 例外的な主項を含む t。t=ω^x+y と分け、
+          // S_y(q) の各文字に ω^x を左から加えて S_{ω^x}(r) と連結する。
+          const leadingTerm = base[0];
+          const x = principalExponent(leadingTerm);
+          const omegaX = makeOmegaPower(x);
+          const y = cloneOrdinal(base);
+          if (y[0].coeff > 1n) y[0].coeff -= 1n;
+          else y.shift();
+
+          const divisor = translationOmegaPower(
+            translationOmegaPower(translationHat(x))
+          );
+          const division = divideOrdinal(value, divisor);
+          const quotientSymbols = encode(division.quotient, y, depth + 1);
+          const shiftedQuotient = quotientSymbols.map((symbol) => addOrdinal(omegaX, symbol));
+          const remainderSymbols = encode(division.remainder, omegaX, depth + 1);
+          return appendParts([shiftedQuotient, remainderSymbols]);
+        }
+
+        // t=0 の場合は入力可能なのが a=0 だけ（容量限界1）。
+        if (t !== null && isZero(t)) {
+          if (isZero(ordinal)) return '';
+          throw limitError('空の文字集合に対応する列がありません。');
+        }
+        return outputSymbols(encode(ordinal, t, 0));
+      }
+
+      // 部分列を順序数へ戻す。
+      // 通常の文字集合では文字の順位（0始まり）を、順序数文字集合では各文字の順序数を使う。
+      function translationSubsequenceSymbols(line, alphabet, ordinalBound) {
+        if (alphabet === 'ordinal-alphabet') {
+          return line.trim() ? parseTranslationOrdinalSequence(line, ordinalBound) : [];
+        }
+        const normalized = normalizeTranslationString(line, alphabet);
+        const characters = [...normalized];
+        const ordered = translationOrderedAlphabet(alphabet);
+        return characters.map((ch) => {
+          const rank = ordered.findIndex((symbol) => {
+            if (alphabet === 'hiragana') return normalizeTranslationHiragana(symbol) === ch;
+            if (alphabet === 'alphabet') return symbol === ch.toUpperCase();
+            return symbol === ch;
+          });
+          if (rank < 0) throw new Error('文字集合にない文字が含まれてます。');
+          return translationFiniteOrdinal(BigInt(rank));
+        });
+      }
+
+      function translationSubsequenceSymbolsToOrdinal(symbols, alphaInfo) {
+        if (symbols.length === 0) return [];
+        if (symbols.length > 50000) {
+          const error = new Error('入力された列が長すぎて計算できません。');
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+
+        const epsilonBase = alphaInfo && !alphaInfo.unbounded && alphaInfo.value
+          ? translationEpsilonAlphabetBase(alphaInfo)
+          : null;
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+
+        function encode(sequence, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            const error = new Error('再帰回数が多すぎて変換を計算できません。');
+            error.code = 'TRANSLATION_LIMIT';
+            throw error;
+          }
+          if (sequence.length === 0) return [];
+
+          // 上限が E+n 型の場合、E 未満だけからなる列は E を基数とする式で読む。
+          if (epsilonBase && sequence.every((symbol) => compareOrdinal(symbol, epsilonBase) < 0)) {
+            const highestExponent = BigInt(sequence.length - 1);
+            const powers = [cloneOrdinal(ONE)];
+            for (let k = 1; k <= Number(highestExponent); k += 1) {
+              powers.push(multiplyOrdinal(powers[k - 1], epsilonBase));
+            }
+            // S=[a_(n-1),...,a_0] に対して
+            // E^(n-1) + E^(n-1)*a_(n-1) + ... + E^0*a_0。
+            let result = cloneOrdinal(powers[Number(highestExponent)]);
+            for (let i = 0; i < sequence.length; i += 1) {
+              const exponent = sequence.length - 1 - i;
+              const term = multiplyOrdinal(powers[exponent], sequence[i]);
+              result = addOrdinal(result, term);
+            }
+            return result;
+          }
+
+          // それ以外は、最大文字 M の最も右の出現位置で S0 M S1 に分割する。
+          let maximum = sequence[0];
+          let pivot = 0;
+          for (let i = 1; i < sequence.length; i += 1) {
+            const comparison = compareOrdinal(sequence[i], maximum);
+            if (comparison >= 0) {
+              maximum = sequence[i];
+              if (comparison > 0 || comparison === 0) pivot = i;
+            }
+          }
+          const prefix = sequence.slice(0, pivot);
+          const suffix = sequence.slice(pivot + 1);
+
+          if (!epsilonBase) {
+            // 通常の文字集合／上限が E+n 型でない順序数集合。
+            // 0 のみの列は長さ n を返す。
+            if (sequence.every(isZero)) {
+              return translationFiniteOrdinal(BigInt(sequence.length));
+            }
+            // (1+o(S0))*ω^(ω^(M-1))+o(S1)。M-1 は左差。
+            const predecessor = subtractOrdinal(ONE, maximum);
+            const divisor = translationOmegaPower(translationOmegaPower(predecessor));
+            const leftPart = multiplyOrdinal(divisor, addOrdinal(ONE, encode(prefix, depth + 1)));
+            return addOrdinal(leftPart, encode(suffix, depth + 1));
+          }
+
+          // E+n 型で E 以上の文字が現れた場合。
+          // (1+o(S0))*ω^(ω^(M+1))+o(S1)。
+          const exponent = addOrdinal(maximum, ONE);
+          const divisor = translationOmegaPower(translationOmegaPower(exponent));
+          const leftPart = multiplyOrdinal(divisor, addOrdinal(ONE, encode(prefix, depth + 1)));
+          return addOrdinal(leftPart, encode(suffix, depth + 1));
+        }
+
+        return encode(symbols, 0);
+      }
+
+      function translationSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound) {
+        const symbols = translationSubsequenceSymbols(line, alphabet, ordinalBound);
+        return translationSubsequenceSymbolsToOrdinal(symbols, alphaInfo);
+      }
+
+      // 右gap部分列を順序数へ戻す o_k(S)。通常の文字集合では、最小文字を0として扱う。
+      function translationRightGapToOrdinal(line, alphabet) {
+        if (alphabet === 'ordinal-alphabet') {
+          throw new Error('右gap部分列では順序数文字集合を使用できません。');
+        }
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const k = orderedAlphabet.length;
+        const symbols = translationSubsequenceSymbols(line, alphabet, null);
+        if (symbols.length > 50000) {
+          const error = new Error('入力された列が長すぎて順序数を計算できません。');
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+        const tailAlphabetInfo = { value: null, unbounded: true };
+        const thresholdCache = new Map();
+
+        function getThreshold(letterCount) {
+          if (!thresholdCache.has(letterCount)) {
+            thresholdCache.set(letterCount, translationRightGapThreshold(letterCount));
+          }
+          return thresholdCache.get(letterCount);
+        }
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+
+        function encode(sequence, letterCount, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            limitError('右gap部分列の逆翻訳の再帰回数が多すぎます。');
+          }
+          // 1. 0だけからなる列は、その長さを返す。k=1 の場合もこれで十分。
+          if (sequence.every(isZero)) {
+            return translationFiniteOrdinal(BigInt(sequence.length));
+          }
+          if (letterCount <= 1) {
+            throw new Error('1文字以下の文字集合に、最小文字以外が含まれています。');
+          }
+
+          // 0で分割し、各部分列の文字順位を1つ下げて o_(k-1) を適用する。
+          const segments = [];
+          let current = [];
+          for (const symbol of sequence) {
+            if (isZero(symbol)) {
+              segments.push(current);
+              current = [];
+            } else {
+              current.push(subtractOrdinal(ONE, symbol));
+            }
+          }
+          segments.push(current);
+
+          const translated = segments.map((segment) => encode(segment, letterCount - 1, depth + 1));
+          const p = translated[0];
+          const rest = translated.slice(1);
+
+          // L=[l_1,...,l_n] は、制限なし部分列関係の逆翻訳に渡す。
+          const tail = translationSubsequenceSymbolsToOrdinal(rest, tailAlphabetInfo);
+          const threshold = getThreshold(letterCount);
+          return addOrdinal(multiplyOrdinal(threshold, p), tail);
+        }
+
+        return encode(symbols, k, 0);
+      }
+
+      // 可換部分列から順序数への逆変換 o_t(S)。入力列は先に降順へ整列する。
+      function translationCommutativeSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound) {
+        let symbols;
+        if (alphabet === 'ordinal-alphabet') {
+          symbols = line.trim() ? parseTranslationOrdinalSequence(line, ordinalBound) : [];
+        } else {
+          const normalized = normalizeTranslationString(line, alphabet);
+          const chars = [...normalized];
+          const ordered = translationOrderedAlphabet(alphabet);
+          symbols = chars.map((ch) => {
+            const rank = ordered.findIndex((symbol) => {
+              if (alphabet === 'hiragana') return normalizeTranslationHiragana(symbol) === ch;
+              if (alphabet === 'alphabet') return symbol === ch.toUpperCase();
+              return symbol === ch;
+            });
+            if (rank < 0) throw new Error('文字集合にない文字が含まれてます。');
+            return translationFiniteOrdinal(BigInt(rank));
+          });
+        }
+        if (symbols.length > 50000) {
+          const error = new Error('入力された列が長すぎて計算できません。');
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+        symbols.sort((a, b) => compareOrdinal(b, a));
+
+        const t = alphaInfo.unbounded ? null : cloneOrdinal(alphaInfo.value);
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_LIMIT';
+          return error;
+        }
+        function isEpsilonOrdinal(value) {
+          return value.length === 1 && value[0].kind === 'eps' && value[0].coeff === 1n;
+        }
+        function isEpsilonPlusFinite(value) {
+          const split = splitFiniteTail(value);
+          return split.limit.length === 1 && split.limit[0].kind === 'eps'
+            && split.limit[0].coeff === 1n;
+        }
+        function isOmegaEpsilonPlusFiniteTerm(term) {
+          return term.kind === 'omega' && isEpsilonPlusFinite(term.exp);
+        }
+        function hasExceptionalPrincipalTerm(base) {
+          return base.some((term) => term.kind === 'eps' || isOmegaEpsilonPlusFiniteTerm(term));
+        }
+        function isSingleOmegaEpsilonPlusPositiveFinite(base) {
+          if (base.length !== 1 || base[0].kind !== 'omega' || base[0].coeff !== 1n) return false;
+          const split = splitFiniteTail(base[0].exp);
+          return split.limit.length === 1 && split.limit[0].kind === 'eps'
+            && split.limit[0].coeff === 1n && split.finite > 0n;
+        }
+        function leftDifference(base, value) {
+          // base + γ = value を満たす γ。呼出し側では base ≤ value を保証する。
+          return subtractOrdinal(base, value);
+        }
+
+        function encode(sequence, base, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            throw limitError('再帰回数が多すぎて変換を計算できません。');
+          }
+          if (sequence.length === 0) return [];
+          if (base !== null && isZero(base)) return [];
+
+          // 3. t がε数。
+          if (base !== null && isEpsilonOrdinal(base)) {
+            let result = [];
+            const n = sequence.length - 1;
+            const topCoefficient = addOrdinal(ONE, sequence[n]);
+            result = multiplyOrdinal(powerOrdinal(base, translationFiniteOrdinal(BigInt(n))), topCoefficient);
+            for (let j = 1; j <= n; j += 1) {
+              const upper = sequence[n - j];
+              const lower = sequence[n - j + 1];
+              const difference = leftDifference(lower, upper);
+              const power = powerOrdinal(base, translationFiniteOrdinal(BigInt(n - j)));
+              result = addOrdinal(result, multiplyOrdinal(power, difference));
+            }
+            return result;
+          }
+
+          // 4. t=ω^(ε+n), n>0。
+          if (base !== null && isSingleOmegaEpsilonPlusPositiveFinite(base)) {
+            const exponent = principalExponent(base[0]);
+            const tPrime = translationOmegaPower(translationOrdinalPredecessor(exponent));
+            const lowStart = sequence.findIndex((symbol) => compareOrdinal(symbol, tPrime) < 0);
+            if (lowStart < 0) {
+              const prefixA = sequence.map((symbol) => leftDifference(tPrime, symbol));
+              return multiplyOrdinal(translationOmegaPower(base), encode(prefixA, base, depth + 1));
+            }
+            const highPart = sequence.slice(0, lowStart);
+            const lowPart = sequence.slice(lowStart);
+            const prefixA = highPart.map((symbol) => leftDifference(tPrime, symbol));
+            const highValue = encode(prefixA, base, depth + 1);
+            const lowValue = encode(lowPart, tPrime, depth + 1);
+            return addOrdinal(multiplyOrdinal(translationOmegaPower(base), highValue), lowValue);
+          }
+
+          // 2. 例外的主項を含まない t：各文字 s を ω^s に移して加法。
+          if (base === null || !hasExceptionalPrincipalTerm(base)) {
+            let result = [];
+            for (const symbol of sequence) result = addOrdinal(result, translationOmegaPower(symbol));
+            return result;
+          }
+
+          // 5. t=ω^x+y。ω^x 以上の先頭部分を A、残りを B に分ける。
+          const leadingTerm = base[0];
+          const x = principalExponent(leadingTerm);
+          const omegaX = makeOmegaPower(x);
+          const y = cloneOrdinal(base);
+          if (y[0].coeff > 1n) y[0].coeff -= 1n;
+          else y.shift();
+          const lowStart = sequence.findIndex((symbol) => compareOrdinal(symbol, omegaX) < 0);
+          const highPart = lowStart < 0 ? sequence : sequence.slice(0, lowStart);
+          const lowPart = lowStart < 0 ? [] : sequence.slice(lowStart);
+          const prefixA = highPart.map((symbol) => leftDifference(omegaX, symbol));
+          const highValue = encode(prefixA, y, depth + 1);
+          const lowValue = encode(lowPart, omegaX, depth + 1);
+          const multiplier = translationOmegaPower(translationOmegaPower(translationHat(x)));
+          return addOrdinal(multiplyOrdinal(multiplier, highValue), lowValue);
+        }
+
+        return encode(symbols, t, 0);
+      }
+
+      function translateSameRepresentation(line, type, alphabet, ordinalBound) {
+        if (type === 'ordinal') {
+          return ordinalToInput(parseTranslationOrdinal(line));
+        }
+
+        if (alphabet === 'ordinal-alphabet') {
+          const values = line.trim() ? parseTranslationOrdinalSequence(line, ordinalBound) : [];
+          if (type === 'commutative-subsequence') {
+            values.sort((a, b) => compareOrdinal(b, a));
+          } else if (type === 'same-last') {
+            return values.length ? ordinalToInput(values[values.length - 1]) : '';
+          }
+          return values.map((value) => ordinalToInput(value)).join(',');
+        }
+
+        const normalized = normalizeTranslationString(line, alphabet);
+        const chars = [...normalized];
+        switch (type) {
+          case 'idempotent-subsequence': {
+            const compressed = [];
+            for (const ch of chars) {
+              if (compressed.length === 0 || compressed[compressed.length - 1] !== ch) compressed.push(ch);
+            }
+            return compressed.join('');
+          }
+          case 'commutative-subsequence':
+            return sortTranslationCharactersDescending(chars, alphabet).join('');
+          case 'letter-inclusion':
+            return sortTranslationCharactersDescending([...new Set(chars)], alphabet).join('');
+          case 'same-last':
+            return chars.length ? chars[chars.length - 1] : '';
+          default:
+            return normalized;
+        }
+      }
+
+      translationSourceType.addEventListener('change', updateTranslationUI);
+      translationTargetType.addEventListener('change', updateTranslationUI);
+      translationAlphabet.addEventListener('change', updateTranslationUI);
+      updateTranslationUI();
+
+      // 左右の表現形式だけを入れ替える。入力値と翻訳結果は保持する。
+      document.getElementById('translation-swap-types-button').addEventListener('click', () => {
+        const sourceType = translationSourceType.value;
+        translationSourceType.value = translationTargetType.value;
+        translationTargetType.value = sourceType;
+        updateTranslationUI();
+        document.getElementById('translation-status').textContent = '翻訳元と翻訳先の表現形式を入れ替えました。';
+      });
+
+      // 翻訳先の表示内容を加工せず、翻訳元の入力欄へそのままコピーする。
+      document.getElementById('translation-copy-result-button').addEventListener('click', () => {
+        translationSourceInput.value = translationTargetOutput.value;
+        document.getElementById('translation-status').textContent = '翻訳結果を翻訳元の入力欄へコピーしました。';
+      });
+
+      document.getElementById('translate-button').addEventListener('click', () => {
+        const sourceText = translationSourceInput.value;
+        const sourceType = translationSourceType.value;
+        const targetType = translationTargetType.value;
+        const alphabet = translationAlphabet.value;
+        let ordinalBound = null;
+        if (alphabet === 'ordinal-alphabet') {
+          const boundText = document.getElementById('translation-bound').value.trim();
+          if (boundText) {
+            try { ordinalBound = parseTranslationOrdinal(boundText); }
+            catch (_) { ordinalBound = null; }
+          }
+        }
+        const rows = sourceText.split(/\r?\n/);
+        const alphaInfo = translationAlphabetOrdinal();
+        const results = rows.map((line) => {
+          const emptySameLastToOrdinal = !line.trim() && sourceType === 'same-last' && targetType === 'ordinal';
+          const emptySubsequenceToOrdinal = !line.trim() && sourceType === 'subsequence' && targetType === 'ordinal';
+          const emptyCommutativeToOrdinal = !line.trim() && sourceType === 'commutative-subsequence' && targetType === 'ordinal';
+          const emptyRightGapToOrdinal = !line.trim() && sourceType === 'right-gap' && targetType === 'ordinal';
+          if (!line.trim() && !emptySameLastToOrdinal && !emptySubsequenceToOrdinal && !emptyCommutativeToOrdinal && !emptyRightGapToOrdinal && sourceType !== 'same-last') return '';
+          const error = validateTranslationLine(line, sourceType, alphabet, ordinalBound);
+          if (error) return error;
+          try {
+            // 順序数から可換部分列への符号化 S_t(a)。
+            if (sourceType === 'ordinal' && targetType === 'commutative-subsequence') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+              try {
+                return translationOrdinalToCommutativeSubsequence(inputOrdinal, alphabet, alphaInfo);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された順序数が大きすぎて可換部分列を計算できません';
+                }
+                if (error && error.code === 'TRANSLATION_NONDECREASING') {
+                  return 'Error : 商が入力順序数より小さくならず、再帰展開できません';
+                }
+                return 'Error : 可換部分列への変換を計算できません';
+              }
+            }
+
+            // 右gap部分列から順序数への逆翻訳 o_k(S)。
+            if (sourceType === 'right-gap' && targetType === 'ordinal') {
+              try {
+                const result = translationRightGapToOrdinal(line, alphabet);
+                return ordinalToInput(result);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された列が大きすぎて右gap部分列の逆翻訳を計算できません';
+                }
+                return 'Error : 右gap部分列から順序数への逆翻訳を計算できません';
+              }
+            }
+
+            // 順序数から右gap部分列への再帰符号化。
+            if (sourceType === 'ordinal' && targetType === 'right-gap') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+              try {
+                return translationOrdinalToRightGap(inputOrdinal, alphabet);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された順序数が大きすぎて右gap部分列を計算できません';
+                }
+                return 'Error : 右gap部分列への変換を計算できません';
+              }
+            }
+
+            // 順序数から部分列への再帰符号化。
+            if (sourceType === 'ordinal' && targetType === 'subsequence') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+              try {
+                return translationOrdinalToSubsequence(inputOrdinal, alphabet, alphaInfo);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された順序数が大きすぎて部分列を計算できません';
+                }
+                return 'Error : 部分列への変換を計算できません';
+              }
+            }
+
+            // 可換部分列から順序数への逆変換。
+            if (sourceType === 'commutative-subsequence' && targetType === 'ordinal') {
+              try {
+                const result = translationCommutativeSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound);
+                return ordinalToInput(result);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された列が大きすぎて順序数を計算できません';
+                }
+                return 'Error : 可換部分列から順序数への変換を計算できません';
+              }
+            }
+
+            // 部分列から順序数への逆変換。
+            if (sourceType === 'subsequence' && targetType === 'ordinal') {
+              try {
+                const result = translationSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound);
+                return ordinalToInput(result);
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') {
+                  return 'Error : 入力された列が大きすぎて順序数を計算できません';
+                }
+                return 'Error : 部分列から順序数への変換を計算できません';
+              }
+            }
+
+            // 順序数と使用文字の包含は、順序数（自然数）の2進ビット集合を介して相互変換する。
+            if (sourceType === 'ordinal' && targetType === 'letter-inclusion') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+              return translationOrdinalToLetterInclusion(inputOrdinal, alphabet);
+            }
+            if (sourceType === 'letter-inclusion' && targetType === 'ordinal') {
+              return ordinalToInput(translationLetterInclusionToOrdinal(line, alphabet));
+            }
+
+            // 順序数から末尾文字一致へ、またその逆は順序数を経由して変換する。
+            if (sourceType === 'ordinal' && targetType === 'same-last') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+              return translationOrdinalToSameLast(inputOrdinal, alphabet);
+            }
+            if (sourceType === 'same-last' && targetType === 'ordinal') {
+              return ordinalToInput(translationSameLastToOrdinal(line, alphabet, ordinalBound));
+            }
+            if (sourceType === 'ordinal' && targetType !== 'ordinal') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try {
+                capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true);
+              } catch (_) {
+                return 'Error : 出力形式に対する限界順序数を計算できません';
+              }
+              if (capacityError) return capacityError;
+            }
+            if (sourceType !== targetType) return 'Error : 未実装';
+            return translateSameRepresentation(line, sourceType, alphabet, ordinalBound);
+          } catch (error) {
+            if (error instanceof Error && /限界順序数|計算できません/.test(error.message)) {
+              return 'Error : 出力形式に対する限界順序数を計算できません';
+            }
+            // 検証後の変換中に予期しない入力エラーが起きた場合も、行単位で結果を返す。
+            return sourceType === 'ordinal'
+              ? 'Error : 入力が順序数ではありません'
+              : alphabet === 'ordinal-alphabet'
+                ? 'Error : 入力が順序数列ではありません'
+                : 'Error : 文字集合にない文字が含まれてます';
+          }
+        });
+        translationTargetOutput.value = results.join('\n');
+        const hasUnimplemented = results.some((line) => line === 'Error : 未実装');
+        const hasTooLarge = results.some((line) => line.includes('大きすぎて出力形式に対応する列が存在しません'));
+        document.getElementById('translation-status').textContent = hasTooLarge
+          ? '出力形式の限界順序数を超える入力があります。'
+          : hasUnimplemented
+            ? '入力の検証は完了しました。異なる表現形式への翻訳は未実装です。'
+            : '入力の検証が完了しました。';
+      });
+      document.getElementById('translation-clear-button').addEventListener('click', () => {
+        translationSourceInput.value = '';
+        translationTargetOutput.value = '';
+        document.getElementById('translation-status').textContent = '入力欄を消去しました。';
+      });
+
+      // テストや他のページから計算規則を検証できるよう、公開APIを小さくまとめる。
+      window.OrdinalCalculator = {
+        parse: (source) => evaluate(parseExpression(source)),
+        compare: compareOrdinal,
+        subtract: subtractOrdinal,
+        divide: divideOrdinal,
+        add: addOrdinal,
+        multiply: multiplyOrdinal,
+        naturalAdd: naturalAddOrdinal,
+        naturalMultiply: naturalMultiplyOrdinal,
+        power: powerOrdinal,
+        toTex: ordinalToTex,
+        toInput: ordinalToInput,
+        translation: {
+          ordinalToSameLast: translationOrdinalToSameLast,
+          sameLastToOrdinal: translationSameLastToOrdinal,
+          ordinalToLetterInclusion: translationOrdinalToLetterInclusion,
+          letterInclusionToOrdinal: translationLetterInclusionToOrdinal,
+          ordinalToSubsequence: translationOrdinalToSubsequence,
+          ordinalToRightGap: translationOrdinalToRightGap,
+          rightGapToOrdinal: translationRightGapToOrdinal,
+          rightGapBound: translationRightGapBound,
+          rightGapThreshold: translationRightGapThreshold,
+          ordinalToCommutativeSubsequence: translationOrdinalToCommutativeSubsequence,
+          subsequenceToOrdinal: translationSubsequenceToOrdinal,
+          ordinalLog: translationOrdinalLog,
+          outputLimit: translationOutputLimit
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

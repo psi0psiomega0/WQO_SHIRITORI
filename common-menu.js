@@ -15,8 +15,8 @@
     },
     {
       title: '文字列同士の関係',
-      href: 'relation.html',
-      available: true,
+      href: 'relations.html',
+      available: false,
       description: '文字列同士の関係を判定し、図で確認するページです。'
     },
     {
@@ -24,6 +24,12 @@
       href: 'wqo.html',
       available: false,
       description: '前順序・整列性・WQOなどを解説するページです。'
+    },
+    {
+      title: '順序数計算',
+      href: 'ordinal-calculator.html',
+      available: true,
+      description: 'ε関数付きCantor標準形による順序数の標準化・比較・算術を行うページです。'
     },
     {
       title: 'サイトマップ',
