@@ -3827,13 +3827,17 @@
               const equivalent = a === b;
               appendComparisonCell(row, mark, mark === '◦' ? 'yes' : 'no');
               appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
-              appendComparisonCell(row, '?', 'unknown');
+              const extension = comparisonFiniteAlphabetExtensionOrder(kind, [...a], [...b], ranks, alphabet);
+              if (extension === null) appendComparisonCell(row, '?', 'unknown');
+              else appendComparisonCell(row, extension <= 0 ? '○' : '×', extension <= 0 ? 'yes' : 'no');
             } else if (kind === 'idempotent') {
               const valid = compareStringRelation(kind, a, b, alphabet);
               const equivalent = comparisonIdempotentEquivalent([...a], [...b]);
               appendComparisonCell(row, valid ? '○' : '×', valid ? 'yes' : 'no');
               appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
-              appendComparisonCell(row, '?', 'unknown');
+              const extension = comparisonFiniteAlphabetExtensionOrder(kind, [...a], [...b], ranks, alphabet);
+              if (extension === null) appendComparisonCell(row, '?', 'unknown');
+              else appendComparisonCell(row, extension <= 0 ? '○' : '×', extension <= 0 ? 'yes' : 'no');
             } else if (kind === 'commutative') {
               const sortedA = comparisonSortDescending([...a], ranks);
               const sortedB = comparisonSortDescending([...b], ranks);
@@ -3843,13 +3847,17 @@
                 && sortedA.every((value, index) => ranks.get(value) === ranks.get(sortedB[index]));
               appendComparisonCell(row, relation ? '○' : '×', relation ? 'yes' : 'no');
               appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
-              appendComparisonCell(row, '?', 'unknown');
+              const extension = comparisonFiniteAlphabetExtensionOrder(kind, [...a], [...b], ranks, alphabet);
+              if (extension === null) appendComparisonCell(row, '?', 'unknown');
+              else appendComparisonCell(row, extension <= 0 ? '○' : '×', extension <= 0 ? 'yes' : 'no');
             } else if (kind === 'usedchars') {
               const valid = compareStringRelation(kind, a, b, alphabet);
               const equivalent = comparisonUsedCharactersEquivalent([...a], [...b], ranks);
               appendComparisonCell(row, valid ? '○' : '×', valid ? 'yes' : 'no');
               appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
-              appendComparisonCell(row, '?', 'unknown');
+              const extension = comparisonFiniteAlphabetExtensionOrder(kind, [...a], [...b], ranks, alphabet);
+              if (extension === null) appendComparisonCell(row, '?', 'unknown');
+              else appendComparisonCell(row, extension <= 0 ? '○' : '×', extension <= 0 ? 'yes' : 'no');
             } else if (kind === 'lastchar') {
               const relation = compareComparisonLastCharacter([...a], [...b], ranks, 'relation');
               const equivalent = compareComparisonLastCharacter([...a], [...b], ranks, 'equivalence');
@@ -3875,7 +3883,7 @@
           comparisonResult.hidden = false;
           comparisonStatus.textContent = ordinalAlphabet
             ? '順序数列としての構文と上限を確認しました。文字列関係・同値性は「?」で表示し、部分列・可換部分列の全順序拡張関係は指定された順序で判定しました。'
-            : 'AからBへの関係を判定しました。未定義の同値性・全順序拡張関係は「?」で表示しています。';
+            : 'AからBへの関係を判定しました。';
         } catch (error) {
           if (error && error.code === 'COMPARISON_ORDINAL_BOUND') {
             showComparisonOrdinalBoundError(error.label, error.ordinalBound);
