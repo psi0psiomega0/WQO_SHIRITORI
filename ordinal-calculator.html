@@ -87,16 +87,67 @@
     .translation-side { min-width:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
     .translation-side h3 { margin:0 0 10px; color:var(--green-dark); font-size:15px; }
     .translation-side label { display:block; margin:9px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
-    .translation-side select, .translation-side input, .translation-side textarea {
+    .translation-side select, .translation-side input {
       width:100%; min-width:0; padding:10px 11px; border:1px solid #dcded5; border-radius:9px;
       color:var(--ink); background:#fff; font:inherit;
     }
     .translation-side textarea { min-height:190px; resize:vertical; font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
     .translation-side textarea:focus, .translation-side input:focus, .translation-side select:focus { outline:none; border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); }
+    .translation-numbered-input {
+      display:grid; grid-template-columns:3.2em minmax(0,1fr); align-items:stretch;
+      width:100%; min-width:0; overflow:hidden; border:1px solid #dcded5; border-radius:9px; background:#fff;
+    }
+    .translation-numbered-input:focus-within { border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); }
+    .translation-line-numbers {
+      min-height:190px; padding:10px 8px; border-right:1px solid #e6e2d8;
+      color:#89928a; background:#f5f6f1; text-align:right; white-space:pre;
+      font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      user-select:none; overflow:hidden;
+    }
+    .translation-numbered-input textarea {
+      display:block; width:100%; min-width:0; min-height:190px; margin:0; padding:10px 11px;
+      border:0; border-radius:0; outline:0; box-shadow:none; resize:vertical;
+      color:var(--ink); background:#fff; font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      white-space:pre; overflow:auto; tab-size:2;
+    }
+    .translation-numbered-input textarea:focus { outline:0; border:0; box-shadow:none; }
+    .translation-numbered-input textarea[readonly] { background:#f5f6f1; color:#536257; cursor:default; }
     .translation-options { display:grid; grid-template-columns:1fr; gap:5px; margin-top:8px; }
     .translation-help { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
     #translation-status { margin:12px 0 0; color:#9a563d; font-size:13px; white-space:pre-wrap; }
     @media (max-width:680px) { .translation-grid { grid-template-columns:1fr; } }
+
+    .comparison-settings { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fffefa; }
+    .comparison-settings label { display:block; margin:7px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
+    .comparison-settings select, .comparison-settings input, .comparison-controls select {
+      width:100%; max-width:420px; padding:10px 11px; border:1px solid #dcded5; border-radius:9px;
+      color:var(--ink); background:#fff; font:inherit;
+    }
+    .comparison-input-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+    .comparison-input-side { min-width:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
+    .comparison-input-side label { display:block; margin:0 0 7px; color:var(--green-dark); font-size:13px; font-weight:800; }
+    .comparison-input-side textarea {
+      display:block; width:100%; min-height:108px; resize:vertical; padding:12px 13px;
+      border:1px solid #dcded5; border-radius:10px; outline:none; color:var(--ink); background:#fff;
+      font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    .comparison-input-side textarea:focus, .comparison-controls select:focus, .comparison-settings input:focus, .comparison-settings select:focus {
+      border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); outline:none;
+    }
+    .comparison-controls { margin-top:15px; }
+    .comparison-controls label { display:block; margin:0 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
+    .comparison-result { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+    .comparison-table-wrap { width:100%; overflow-x:auto; }
+    .comparison-table { width:100%; border-collapse:collapse; background:#fffefa; font-size:13px; }
+    .comparison-table th, .comparison-table td { padding:10px 12px; border:1px solid var(--line); text-align:center; white-space:nowrap; }
+    .comparison-table th { color:var(--green-dark); background:#f3f6f0; font-weight:850; }
+    .comparison-table td:first-child, .comparison-table th:first-child { text-align:left; }
+    .comparison-mark { font-size:18px; font-weight:900; }
+    .comparison-mark.yes { color:#3e7854; }
+    .comparison-mark.no { color:#b45c48; }
+    .comparison-mark.unknown { color:#778078; }
+    #comparison-status { margin:12px 0 0; color:#9a563d; font-size:13px; white-space:pre-wrap; }
+    @media (max-width:680px) { .comparison-input-grid { grid-template-columns:1fr; } }
 
     .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .input-field { min-width: 0; }
@@ -275,7 +326,10 @@
             <option value="left-weak-gap">左弱gap部分列</option>
           </select>
           <label for="translation-source-input">入力</label>
-          <textarea id="translation-source-input" spellcheck="false" autocapitalize="off" placeholder=""></textarea>
+          <div class="translation-numbered-input">
+            <div class="translation-line-numbers" id="translation-source-line-numbers" aria-hidden="true">1</div>
+            <textarea id="translation-source-input" spellcheck="false" autocapitalize="off" wrap="off" placeholder=""></textarea>
+          </div>
           <p class="translation-help" id="translation-source-input-help" hidden></p>
         </div>
         <div class="translation-side">
@@ -294,16 +348,87 @@
             <option value="left-weak-gap">左弱gap部分列</option>
           </select>
           <label for="translation-target-input">翻訳結果</label>
-          <textarea id="translation-target-input" readonly aria-live="polite" placeholder="翻訳結果がここに表示されます"></textarea>
+          <div class="translation-numbered-input">
+            <div class="translation-line-numbers" id="translation-target-line-numbers" aria-hidden="true">1</div>
+            <textarea id="translation-target-input" readonly aria-live="polite" wrap="off" placeholder="翻訳結果がここに表示されます"></textarea>
+          </div>
         </div>
       </div>
       <div class="actions">
         <button class="action-button" type="button" id="translation-swap-types-button">翻訳元・翻訳先の形式を入れ替え</button>
-        <button class="action-button" type="button" id="translation-copy-result-button">翻訳結果を入力欄へ</button>
         <button class="action-button primary" type="button" id="translate-button">翻訳する</button>
         <button class="action-button" type="button" id="translation-clear-button">入力を消去</button>
       </div>
       <p id="translation-status" role="status">翻訳方法は未実装です。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="comparison-heading">
+      <h2 id="comparison-heading">文字列同士の比較</h2>
+      <p class="intro">2つの文字列と文字列関係を選び、AからBへの関係が成り立つかを確認します。「一括で比較」では、実装済みの全ての文字列関係を一覧表示します。</p>
+      <div class="comparison-settings" id="comparison-settings">
+        <label for="comparison-alphabet">文字集合</label>
+        <select id="comparison-alphabet">
+          <option value="hiragana">ひらがな</option>
+          <option value="alphabet">アルファベット</option>
+          <option value="digits">数字</option>
+          <option value="custom">ユーザー定義</option>
+          <option value="ordinal-alphabet">順序数</option>
+        </select>
+        <p class="translation-help" id="comparison-alphabet-help">カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。</p>
+        <div id="comparison-custom-wrap" hidden>
+          <label for="comparison-custom">使用する文字</label>
+          <input id="comparison-custom" type="text" autocomplete="off" spellcheck="false" placeholder="文字集合を入力">
+        </div>
+        <div id="comparison-bound-wrap" hidden>
+          <label for="comparison-bound">文字として使う順序数の上限</label>
+          <input id="comparison-bound" type="text" spellcheck="false" placeholder="">
+          <p class="translation-help">順序数文字集合では、部分列・可換部分列の全順序拡張関係を指定規則で判定します。文字列関係・同値性は「?」で表示します。</p>
+        </div>
+      </div>
+      <div class="comparison-input-grid">
+        <div class="comparison-input-side">
+          <label for="comparison-input-a">文字列 A</label>
+          <textarea id="comparison-input-a" rows="3" spellcheck="false" autocapitalize="off" placeholder="文字列 A"></textarea>
+        </div>
+        <div class="comparison-input-side">
+          <label for="comparison-input-b">文字列 B</label>
+          <textarea id="comparison-input-b" rows="3" spellcheck="false" autocapitalize="off" placeholder="文字列 B"></textarea>
+        </div>
+      </div>
+      <div class="comparison-controls">
+        <label for="comparison-relation">文字列関係</label>
+        <select id="comparison-relation">
+          <option value="all">一括で比較</option>
+          <option value="equal">同一文字列</option>
+          <option value="prefix">前置部分文字列</option>
+          <option value="suffix">後置部分文字列</option>
+          <option value="substring">部分文字列</option>
+          <option value="subsequence">部分列</option>
+          <option value="idempotent">冪等部分列</option>
+          <option value="commutative">可換部分列</option>
+          <option value="usedchars">使用文字の包含</option>
+          <option value="lastchar">末尾文字の一致</option>
+          <option value="rightGap">右gap部分列</option>
+          <option value="rightWeakGap">右弱gap部分列</option>
+          <option value="leftGap">左gap部分列</option>
+          <option value="leftWeakGap">左弱gap部分列</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="action-button primary" type="button" id="comparison-run-button">比較する</button>
+        <button class="action-button" type="button" id="comparison-clear-button">入力を消去</button>
+      </div>
+      <div class="comparison-result" id="comparison-result" hidden aria-live="polite">
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr><th>比較する関係</th><th>文字列関係</th><th>同値性</th><th>全順序拡張関係</th></tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <p id="comparison-status" role="status">2つの文字列を入力して「比較する」を押してください。</p>
     </section>
 
   </main>
@@ -999,6 +1124,24 @@
       const translationAlphabet = document.getElementById('translation-alphabet');
       const translationSourceInput = document.getElementById('translation-source-input');
       const translationTargetOutput = document.getElementById('translation-target-input');
+      const translationSourceLineNumbers = document.getElementById('translation-source-line-numbers');
+      const translationTargetLineNumbers = document.getElementById('translation-target-line-numbers');
+
+      function updateTranslationLineNumbers(textarea, gutter) {
+        const lineCount = Math.max(1, textarea.value.split(/\r\n|\r|\n/).length);
+        gutter.textContent = Array.from({ length: lineCount }, (_, index) => String(index + 1)).join('\n');
+        gutter.scrollTop = textarea.scrollTop;
+      }
+
+      function refreshTranslationLineNumbers() {
+        updateTranslationLineNumbers(translationSourceInput, translationSourceLineNumbers);
+        updateTranslationLineNumbers(translationTargetOutput, translationTargetLineNumbers);
+      }
+
+      translationSourceInput.addEventListener('input', () => updateTranslationLineNumbers(translationSourceInput, translationSourceLineNumbers));
+      translationSourceInput.addEventListener('scroll', () => { translationSourceLineNumbers.scrollTop = translationSourceInput.scrollTop; });
+      translationTargetOutput.addEventListener('scroll', () => { translationTargetLineNumbers.scrollTop = translationTargetOutput.scrollTop; });
+      refreshTranslationLineNumbers();
 
       function updateTranslationUI() {
         const alphabet = translationAlphabet.value;
@@ -1578,6 +1721,209 @@
         return translationOrdinalSequenceOutput(encode(ordinal, 0), alphabet);
       }
 
+      // 順序数 a を冪等部分列へ符号化する S(a)。
+      // 有限値は 0,1 の交互列。無限値は n=log(log(a))、B=ω^(ω^n)
+      // による係数展開を用い、区切り文字 n+2 で各係数の符号化を連結する。
+      function translationOrdinalToIdempotentSubsequence(ordinal, alphabet) {
+        if (alphabet === 'ordinal-alphabet') {
+          throw new Error('冪等部分列は順序数文字集合では扱えません。');
+        }
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const MAX_SEQUENCE_SYMBOLS = 50000;
+        const MAX_RECURSION_DEPTH = 1200;
+        let calls = 0;
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_LIMIT';
+          return error;
+        }
+
+        function joinParts(parts) {
+          let length = 0;
+          for (const part of parts) {
+            length += [...part].length;
+            if (length > MAX_SEQUENCE_SYMBOLS) {
+              throw limitError('変換結果の列が大きすぎて計算できません。');
+            }
+          }
+          return parts.join('');
+        }
+
+        function symbolAt(index) {
+          if (!Number.isSafeInteger(index) || index < 0 || index >= orderedAlphabet.length) {
+            throw limitError('必要な順位の文字が文字集合にありません。');
+          }
+          return orderedAlphabet[index];
+        }
+
+        function encode(value, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > 20000) {
+            throw limitError('再帰回数が多すぎて変換を計算できません。');
+          }
+          if (isFiniteOrdinal(value)) {
+            const amount = finiteValue(value);
+            const length = (amount + 1n) / 2n;
+            if (length > BigInt(MAX_SEQUENCE_SYMBOLS)) {
+              throw limitError('変換結果の列が大きすぎて計算できません。');
+            }
+            if (amount > 0n && orderedAlphabet.length === 0) {
+              throw limitError('空の文字集合に対応する列がありません。');
+            }
+            if (amount >= 2n && orderedAlphabet.length < 2) {
+              throw limitError('有限符号化には少なくとも2文字が必要です。');
+            }
+            const output = Array(Number(length));
+            // 右端を奇数なら0、偶数なら1に固定し、そこから左へ交互に並べる。
+            const rightmostRank = amount % 2n === 1n ? 0n : 1n;
+            for (let i = 0; i < length; i += 1) {
+              const distanceFromRight = BigInt(Number(length) - 1 - i);
+              const rank = (rightmostRank + distanceFromRight) % 2n;
+              output[i] = symbolAt(Number(rank));
+            }
+            return output.join('');
+          }
+
+          const n = translationOrdinalDoubleLog(value);
+          if (!isFiniteOrdinal(n)) {
+            throw limitError('区切り文字の順位が有限ではありません。');
+          }
+          const nValue = finiteValue(n);
+          const delimiterIndexBig = nValue + 2n;
+          if (delimiterIndexBig > BigInt(Number.MAX_SAFE_INTEGER)) {
+            throw limitError('区切り文字の順位が大きすぎます。');
+          }
+          const delimiter = symbolAt(Number(delimiterIndexBig));
+          const base = translationOmegaPower(translationOmegaPower(n));
+
+          // a を B で繰り返し割り、係数を a_0,a_1,...,a_m の順に得る。
+          const coefficients = [];
+          let quotient = cloneOrdinal(value);
+          while (!isZero(quotient)) {
+            if (coefficients.length >= MAX_SEQUENCE_SYMBOLS) {
+              throw limitError('係数展開の段数が多すぎて計算できません。');
+            }
+            const division = divideOrdinal(quotient, base);
+            coefficients.push(division.remainder);
+            quotient = division.quotient;
+          }
+          if (coefficients.length < 2) {
+            throw new Error('無限順序数の係数展開に失敗しました。');
+          }
+
+          const m = coefficients.length - 1;
+          const parts = [];
+          // a_m-1 は左差。1+γ=a_m を満たす γ を取る。
+          parts.push(encode(subtractOrdinal(ONE, coefficients[m]), depth + 1));
+          for (let i = m - 1; i >= 1; i -= 1) {
+            // 中間係数は 1+a_i。順序数加法なので a_i+1 とは異なる。
+            parts.push(delimiter);
+            parts.push(encode(addOrdinal(ONE, coefficients[i]), depth + 1));
+          }
+          parts.push(delimiter);
+          parts.push(encode(coefficients[0], depth + 1));
+          return joinParts(parts);
+        }
+
+        return encode(ordinal, 0);
+      }
+
+      // 冪等部分列から順序数への逆翻訳 o(S)。隣接する同一文字は1文字に圧縮してから扱う。
+      // 0,1 のみなら有限値。その他は最大順位 n+2 を区切り文字として係数展開を復元する。
+      function translationIdempotentSubsequenceToOrdinal(line, alphabet) {
+        if (alphabet === 'ordinal-alphabet') {
+          throw new Error('冪等部分列は順序数文字集合では扱えません。');
+        }
+        const normalized = normalizeTranslationString(line, alphabet);
+        const inputChars = [...normalized];
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const MAX_RECURSION_DEPTH = 1200;
+        const MAX_RECURSION_CALLS = 20000;
+        const MAX_INPUT_SYMBOLS = 50000;
+        let calls = 0;
+
+        function limitError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_IDEMPOTENT_LIMIT';
+          return error;
+        }
+        function invalidError(message) {
+          const error = new Error(message);
+          error.code = 'TRANSLATION_INVALID_IDEMPOTENT';
+          return error;
+        }
+
+        if (inputChars.length > MAX_INPUT_SYMBOLS) {
+          throw limitError('入力された列が長すぎて計算できません。');
+        }
+        // 冪等部分列への入力は、隣接する同一文字を1文字にまとめてから復号する。
+        const chars = [];
+        for (const ch of inputChars) {
+          if (chars.length === 0 || chars[chars.length - 1] !== ch) chars.push(ch);
+        }
+        const ranks = chars.map((ch) => {
+          const rank = orderedAlphabet.findIndex((symbol) => {
+            if (alphabet === 'hiragana') return normalizeTranslationHiragana(symbol) === ch;
+            if (alphabet === 'alphabet') return symbol === ch.toUpperCase();
+            return symbol === ch;
+          });
+          if (rank < 0) throw invalidError('文字集合にない文字が含まれています。');
+          return rank;
+        });
+        function decode(sequence, depth) {
+          calls += 1;
+          if (depth > MAX_RECURSION_DEPTH || calls > MAX_RECURSION_CALLS) {
+            throw limitError('再帰回数が多すぎて逆翻訳を計算できません。');
+          }
+          if (sequence.length === 0) return [];
+
+          let maximum = 0;
+          for (const rank of sequence) if (rank > maximum) maximum = rank;
+
+          // 最大順位が1以下なら有限列。末尾が0（順位0）の場合だけ1を引く。
+          if (maximum <= 1) {
+            const length = BigInt(sequence.length);
+            const value = length * 2n - (sequence[sequence.length - 1] === 0 ? 1n : 0n);
+            return translationFiniteOrdinal(value);
+          }
+
+          // 最大順位 n+2 の文字で S_m,...,S_0 に分割する。
+          const n = translationFiniteOrdinal(BigInt(maximum - 2));
+          const segments = [];
+          let current = [];
+          for (const rank of sequence) {
+            if (rank === maximum) {
+              segments.push(current);
+              current = [];
+            } else {
+              current.push(rank);
+            }
+          }
+          segments.push(current);
+          const m = segments.length - 1; // 区切り文字の個数
+          const omegaN = translationOmegaPower(n); // ω^n
+          let result = [];
+
+          // ω^(ω^n·i) に係数を掛け、上位項から順に加える。
+          for (let i = m; i >= 1; i -= 1) {
+            const inner = decode(segments[m - i], depth + 1);
+            // 最高位は 1+o(S_m)、中間項は 1+γ=o(S_i) を満たす左差 γ。
+            const coefficient = i === m
+              ? addOrdinal(ONE, inner)
+              : subtractOrdinal(ONE, inner);
+            const exponent = multiplyOrdinal(omegaN, translationFiniteOrdinal(BigInt(i)));
+            const factor = translationOmegaPower(exponent);
+            result = addOrdinal(result, multiplyOrdinal(factor, coefficient));
+          }
+
+          // 最下位係数 a_0 は差を取らず、そのまま加える。
+          return addOrdinal(result, decode(segments[m], depth + 1));
+        }
+
+        return decode(ranks, 0);
+      }
+
       // k 文字の右gap部分列の極大順序型 g_k。
       // g_0=1, g_1=ω, g_{k+1}=ω^(ω^(g_k))·g_k。
       function translationRightGapBound(k) {
@@ -2077,6 +2423,105 @@
         return encode(symbols, k, 0);
       }
 
+      // 左gap部分列は、列を反転したものが右gap部分列になる関係として翻訳する。
+      // S^R を S の文字単位の反転とすると、o^L_k(S)=o^R_k(S^R)、
+      // S^L_k(a)=(S^R_k(a))^R。
+      function translationOrdinalToLeftGap(ordinal, alphabet) {
+        return [...translationOrdinalToRightGap(ordinal, alphabet)].reverse().join('');
+      }
+
+      function translationLeftGapToOrdinal(line, alphabet) {
+        return translationRightGapToOrdinal([...normalizeTranslationString(line, alphabet)].reverse().join(''), alphabet);
+      }
+
+      // 右弱gapへの符号化。有限順序数は0の反復、無限順序数は
+      // 右gap符号化の先頭0を取り除いた列とする。
+      function translationOrdinalToRightWeakGap(ordinal, alphabet) {
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        if (isFiniteOrdinal(ordinal)) {
+          const count = finiteValue(ordinal);
+          if (count > 50000n) {
+            const error = new Error('右弱gap部分列の出力が長すぎて計算できません。');
+            error.code = 'TRANSLATION_LIMIT';
+            throw error;
+          }
+          if (count > 0n && !orderedAlphabet.length) {
+            const error = new Error('空の文字集合に対応する列がありません。');
+            error.code = 'TRANSLATION_LIMIT';
+            throw error;
+          }
+          return Array(Number(count)).fill(orderedAlphabet[0]).join('');
+        }
+        const rightGap = [...translationOrdinalToRightGap(ordinal, alphabet)];
+        if (!rightGap.length || rightGap[0] !== orderedAlphabet[0]) {
+          const error = new Error('右gap符号化の先頭に0がありません。');
+          error.code = 'TRANSLATION_LIMIT';
+          throw error;
+        }
+        rightGap.shift();
+        return rightGap.join('');
+      }
+
+      // 右弱gapからの逆翻訳。0だけなら列長、そうでなければ先頭に0を補って右gapの逆翻訳を使う。
+      function translationRightWeakGapToOrdinal(line, alphabet) {
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const zero = orderedAlphabet[0];
+        const characters = [...normalizeTranslationString(line, alphabet)];
+        if (characters.every((ch) => ch === zero)) {
+          return translationFiniteOrdinal(BigInt(characters.length));
+        }
+        if (zero === undefined) throw new Error('空の文字集合に対応する列がありません。');
+        return translationRightGapToOrdinal(zero + characters.join(''), alphabet);
+      }
+
+      // 左弱gapは右弱gapを文字単位で反転したものとして扱う。
+      function translationOrdinalToLeftWeakGap(ordinal, alphabet) {
+        return [...translationOrdinalToRightWeakGap(ordinal, alphabet)].reverse().join('');
+      }
+
+      function translationLeftWeakGapToOrdinal(line, alphabet) {
+        return translationRightWeakGapToOrdinal([...normalizeTranslationString(line, alphabet)].reverse().join(''), alphabet);
+      }
+
+      // gap系どうしは順序数を経由せず、左右の違いは反転、強弱の違いは
+      // 右gapの左端における0の削除・追加として処理する。
+      // 強gap→弱gapでは左端が0であることを確認して削除し、弱gap→強gapでは追加する。
+      // 左gap側では反転により、この操作が右端での削除・追加になる。
+      function translationConvertGapType(line, sourceType, targetType, alphabet) {
+        const sourceIsLeft = sourceType.startsWith('left-');
+        const targetIsLeft = targetType.startsWith('left-');
+        const sourceIsWeak = sourceType.includes('weak-gap');
+        const targetIsWeak = targetType.includes('weak-gap');
+        const orderedAlphabet = translationOrderedAlphabet(alphabet);
+        const zero = orderedAlphabet[0];
+        let characters = [...normalizeTranslationString(line, alphabet)];
+
+        // まず右向き表現に統一する。左gapの反転はUnicode文字単位で行う。
+        if (sourceIsLeft) characters.reverse();
+
+        if (sourceIsWeak !== targetIsWeak) {
+          const onlyZero = characters.every((ch) => ch === zero);
+          if (!onlyZero && !sourceIsWeak) {
+            // 右gap → 右弱gap（左gap → 左弱gapなら、反転後の右端を削除）。
+            if (zero === undefined || characters[0] !== zero) {
+              return 'Error : 入力された列に対応する順序数が大きすぎて出力形式に対応する列が存在しません';
+            }
+            characters.shift();
+          } else if (!onlyZero && sourceIsWeak) {
+            // 右弱gap → 右gap（左弱gap → 左gapなら、反転後の右端に追加）。
+            if (zero === undefined) {
+              return 'Error : 入力された列に対応する順序数が大きすぎて出力形式に対応する列が存在しません';
+            }
+            characters.unshift(zero);
+          }
+        }
+
+        // 目標が左向きなら、最後に反転する。左右と強弱を同時に入れ替える場合も
+        // この前後の反転と0の操作を組み合わせればよく、順序数への往復は不要。
+        if (targetIsLeft) characters.reverse();
+        return characters.join('');
+      }
+
       // 可換部分列から順序数への逆変換 o_t(S)。入力列は先に降順へ整列する。
       function translationCommutativeSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound) {
         let symbols;
@@ -2241,24 +2686,53 @@
         }
       }
 
+      // 順序数との相互翻訳が定義済みの関係を、共通の中間表現で接続する。
+      // 未実装の関係（冪等部分列など）はここには含めない。弱gapも専用の順序数翻訳を使う。
+      function translationRelationToOrdinal(line, type, alphabet, alphaInfo, ordinalBound) {
+        switch (type) {
+          case 'subsequence': return translationSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound);
+          case 'idempotent-subsequence': return translationIdempotentSubsequenceToOrdinal(line, alphabet);
+          case 'commutative-subsequence': return translationCommutativeSubsequenceToOrdinal(line, alphabet, alphaInfo, ordinalBound);
+          case 'letter-inclusion': return translationLetterInclusionToOrdinal(line, alphabet);
+          case 'same-last': return translationSameLastToOrdinal(line, alphabet, ordinalBound);
+          case 'right-gap': return translationRightGapToOrdinal(line, alphabet);
+          case 'left-gap': return translationLeftGapToOrdinal(line, alphabet);
+          case 'right-weak-gap': return translationRightWeakGapToOrdinal(line, alphabet);
+          case 'left-weak-gap': return translationLeftWeakGapToOrdinal(line, alphabet);
+          default: throw new Error('この文字列関係から順序数への翻訳は未実装です。');
+        }
+      }
+
+      function translationOrdinalToRelation(value, type, alphabet, alphaInfo) {
+        switch (type) {
+          case 'subsequence': return translationOrdinalToSubsequence(value, alphabet, alphaInfo);
+          case 'idempotent-subsequence': return translationOrdinalToIdempotentSubsequence(value, alphabet);
+          case 'commutative-subsequence': return translationOrdinalToCommutativeSubsequence(value, alphabet, alphaInfo);
+          case 'letter-inclusion': return translationOrdinalToLetterInclusion(value, alphabet);
+          case 'same-last': return translationOrdinalToSameLast(value, alphabet);
+          case 'right-gap': return translationOrdinalToRightGap(value, alphabet);
+          case 'left-gap': return translationOrdinalToLeftGap(value, alphabet);
+          case 'right-weak-gap': return translationOrdinalToRightWeakGap(value, alphabet);
+          case 'left-weak-gap': return translationOrdinalToLeftWeakGap(value, alphabet);
+          default: throw new Error('順序数からこの文字列関係への翻訳は未実装です。');
+        }
+      }
+
       translationSourceType.addEventListener('change', updateTranslationUI);
       translationTargetType.addEventListener('change', updateTranslationUI);
       translationAlphabet.addEventListener('change', updateTranslationUI);
       updateTranslationUI();
 
-      // 左右の表現形式だけを入れ替える。入力値と翻訳結果は保持する。
+      // 表現形式と入力・出力を同時に入れ替え、入れ替え後の向きで再翻訳する。
       document.getElementById('translation-swap-types-button').addEventListener('click', () => {
+        const translatedText = translationTargetOutput.value;
         const sourceType = translationSourceType.value;
         translationSourceType.value = translationTargetType.value;
         translationTargetType.value = sourceType;
+        translationSourceInput.value = translatedText;
         updateTranslationUI();
-        document.getElementById('translation-status').textContent = '翻訳元と翻訳先の表現形式を入れ替えました。';
-      });
-
-      // 翻訳先の表示内容を加工せず、翻訳元の入力欄へそのままコピーする。
-      document.getElementById('translation-copy-result-button').addEventListener('click', () => {
-        translationSourceInput.value = translationTargetOutput.value;
-        document.getElementById('translation-status').textContent = '翻訳結果を翻訳元の入力欄へコピーしました。';
+        refreshTranslationLineNumbers();
+        document.getElementById('translate-button').click();
       });
 
       document.getElementById('translate-button').addEventListener('click', () => {
@@ -2279,12 +2753,18 @@
         const results = rows.map((line) => {
           const emptySameLastToOrdinal = !line.trim() && sourceType === 'same-last' && targetType === 'ordinal';
           const emptySubsequenceToOrdinal = !line.trim() && sourceType === 'subsequence' && targetType === 'ordinal';
+          const emptyIdempotentToOrdinal = !line.trim() && sourceType === 'idempotent-subsequence' && targetType === 'ordinal';
           const emptyCommutativeToOrdinal = !line.trim() && sourceType === 'commutative-subsequence' && targetType === 'ordinal';
-          const emptyRightGapToOrdinal = !line.trim() && sourceType === 'right-gap' && targetType === 'ordinal';
-          if (!line.trim() && !emptySameLastToOrdinal && !emptySubsequenceToOrdinal && !emptyCommutativeToOrdinal && !emptyRightGapToOrdinal && sourceType !== 'same-last') return '';
+          const emptyGapToOrdinal = !line.trim() && translationIsGapType(sourceType) && targetType === 'ordinal';
+          if (!line.trim() && !emptySameLastToOrdinal && !emptySubsequenceToOrdinal && !emptyIdempotentToOrdinal && !emptyCommutativeToOrdinal && !emptyGapToOrdinal && sourceType !== 'same-last') return '';
           const error = validateTranslationLine(line, sourceType, alphabet, ordinalBound);
           if (error) return error;
           try {
+            // gap系どうしは順序数を介さず、左右反転と先頭0の付加・削除だけで変換する。
+            if (translationIsGapType(sourceType) && translationIsGapType(targetType) && sourceType !== targetType) {
+              return translationConvertGapType(line, sourceType, targetType, alphabet);
+            }
+
             // 順序数から可換部分列への符号化 S_t(a)。
             if (sourceType === 'ordinal' && targetType === 'commutative-subsequence') {
               const inputOrdinal = parseTranslationOrdinal(line);
@@ -2308,6 +2788,16 @@
               }
             }
 
+            // 冪等部分列から順序数への逆翻訳 o(S)。
+            if (sourceType === 'idempotent-subsequence' && targetType === 'ordinal') {
+              try { return ordinalToInput(translationIdempotentSubsequenceToOrdinal(line, alphabet)); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_IDEMPOTENT_LIMIT') return 'Error : 入力された列が大きすぎて冪等部分列の逆翻訳を計算できません';
+                if (error && error.code === 'TRANSLATION_INVALID_IDEMPOTENT') return 'Error : 文字集合にない文字が含まれています';
+                return 'Error : 冪等部分列から順序数への逆翻訳を計算できません';
+              }
+            }
+
             // 右gap部分列から順序数への逆翻訳 o_k(S)。
             if (sourceType === 'right-gap' && targetType === 'ordinal') {
               try {
@@ -2318,6 +2808,34 @@
                   return 'Error : 入力された列が大きすぎて右gap部分列の逆翻訳を計算できません';
                 }
                 return 'Error : 右gap部分列から順序数への逆翻訳を計算できません';
+              }
+            }
+
+            // 左gap部分列から順序数への逆翻訳。列を反転して右gapの逆翻訳を適用する。
+            if (sourceType === 'left-gap' && targetType === 'ordinal') {
+              try {
+                return ordinalToInput(translationLeftGapToOrdinal(line, alphabet));
+              } catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された列が大きすぎて左gap部分列の逆翻訳を計算できません';
+                return 'Error : 左gap部分列から順序数への逆翻訳を計算できません';
+              }
+            }
+
+            // 右弱gap部分列から順序数への逆翻訳。
+            if (sourceType === 'right-weak-gap' && targetType === 'ordinal') {
+              try { return ordinalToInput(translationRightWeakGapToOrdinal(line, alphabet)); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された列が大きすぎて右弱gap部分列の逆翻訳を計算できません';
+                return 'Error : 右弱gap部分列から順序数への逆翻訳を計算できません';
+              }
+            }
+
+            // 左弱gap部分列から順序数への逆翻訳。列を反転して右弱gapの逆翻訳を適用する。
+            if (sourceType === 'left-weak-gap' && targetType === 'ordinal') {
+              try { return ordinalToInput(translationLeftWeakGapToOrdinal(line, alphabet)); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された列が大きすぎて左弱gap部分列の逆翻訳を計算できません';
+                return 'Error : 左弱gap部分列から順序数への逆翻訳を計算できません';
               }
             }
 
@@ -2338,6 +2856,49 @@
                   return 'Error : 入力された順序数が大きすぎて右gap部分列を計算できません';
                 }
                 return 'Error : 右gap部分列への変換を計算できません';
+              }
+            }
+
+            // 順序数から左gap部分列へ。右gapへの符号化結果を反転する。
+            if (sourceType === 'ordinal' && targetType === 'left-gap') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try { capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true); }
+              catch (_) { return 'Error : 出力形式に対する限界順序数を計算できません'; }
+              if (capacityError) return capacityError;
+              try { return translationOrdinalToLeftGap(inputOrdinal, alphabet); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された順序数が大きすぎて左gap部分列を計算できません';
+                return 'Error : 左gap部分列への変換を計算できません';
+              }
+            }
+
+            // 順序数から右弱gap部分列へ。有限順序数は0の反復、無限順序数は
+            // 右gap符号化の先頭0を取り除く。
+            if (sourceType === 'ordinal' && targetType === 'right-weak-gap') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try { capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true); }
+              catch (_) { return 'Error : 出力形式に対する限界順序数を計算できません'; }
+              if (capacityError) return capacityError;
+              try { return translationOrdinalToRightWeakGap(inputOrdinal, alphabet); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された順序数が大きすぎて右弱gap部分列を計算できません';
+                return 'Error : 右弱gap部分列への変換を計算できません';
+              }
+            }
+
+            // 左弱gapは右弱gapへの翻訳結果を反転する。
+            if (sourceType === 'ordinal' && targetType === 'left-weak-gap') {
+              const inputOrdinal = parseTranslationOrdinal(line);
+              let capacityError;
+              try { capacityError = translationCapacityError(inputOrdinal, targetType, alphaInfo, true); }
+              catch (_) { return 'Error : 出力形式に対する限界順序数を計算できません'; }
+              if (capacityError) return capacityError;
+              try { return translationOrdinalToLeftWeakGap(inputOrdinal, alphabet); }
+              catch (error) {
+                if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された順序数が大きすぎて左弱gap部分列を計算できません';
+                return 'Error : 左弱gap部分列への変換を計算できません';
               }
             }
 
@@ -2427,10 +2988,36 @@
                 return 'Error : 出力形式に対する限界順序数を計算できません';
               }
               if (capacityError) return capacityError;
+              if (targetType === 'idempotent-subsequence') {
+                try { return translationOrdinalToIdempotentSubsequence(inputOrdinal, alphabet); }
+                catch (error) {
+                  if (error && error.code === 'TRANSLATION_LIMIT') return 'Error : 入力された順序数が大きすぎて冪等部分列を計算できません';
+                  return 'Error : 冪等部分列への変換を計算できません';
+                }
+              }
             }
-            if (sourceType !== targetType) return 'Error : 未実装';
+            // 両方の関係に順序数との翻訳がある場合、順序数を中間表現として変換する。
+            if (sourceType !== targetType) {
+              const ordinalSources = new Set(['subsequence', 'idempotent-subsequence', 'commutative-subsequence', 'letter-inclusion', 'same-last', 'right-gap', 'left-gap', 'right-weak-gap', 'left-weak-gap']);
+              const ordinalTargets = new Set([...ordinalSources, 'idempotent-subsequence']);
+              if (ordinalSources.has(sourceType) && ordinalTargets.has(targetType)) {
+                const intermediate = translationRelationToOrdinal(line, sourceType, alphabet, alphaInfo, ordinalBound);
+                let capacityError;
+                try { capacityError = translationCapacityError(intermediate, targetType, alphaInfo, false); }
+                catch (_) { return 'Error : 出力形式に対する限界順序数を計算できません'; }
+                if (capacityError) return capacityError;
+                return translationOrdinalToRelation(intermediate, targetType, alphabet, alphaInfo);
+              }
+              return 'Error : 未実装';
+            }
             return translateSameRepresentation(line, sourceType, alphabet, ordinalBound);
           } catch (error) {
+            if (error && error.code === 'TRANSLATION_INVALID_IDEMPOTENT') {
+              return 'Error : 文字集合にない文字が含まれています';
+            }
+            if (error && error.code === 'TRANSLATION_IDEMPOTENT_LIMIT') {
+              return 'Error : 冪等部分列の逆翻訳を計算できません';
+            }
             if (error instanceof Error && /限界順序数|計算できません/.test(error.message)) {
               return 'Error : 出力形式に対する限界順序数を計算できません';
             }
@@ -2443,6 +3030,7 @@
           }
         });
         translationTargetOutput.value = results.join('\n');
+        updateTranslationLineNumbers(translationTargetOutput, translationTargetLineNumbers);
         const hasUnimplemented = results.some((line) => line === 'Error : 未実装');
         const hasTooLarge = results.some((line) => line.includes('大きすぎて出力形式に対応する列が存在しません'));
         document.getElementById('translation-status').textContent = hasTooLarge
@@ -2454,8 +3042,862 @@
       document.getElementById('translation-clear-button').addEventListener('click', () => {
         translationSourceInput.value = '';
         translationTargetOutput.value = '';
+        refreshTranslationLineNumbers();
         document.getElementById('translation-status').textContent = '入力欄を消去しました。';
       });
+
+      // 文字列同士の比較。AからBへの各種関係を、翻訳画面と同じ文字集合で判定する。
+      const comparisonRelationList = [
+        ['equal', '同一文字列'],
+        ['prefix', '前置部分文字列'],
+        ['suffix', '後置部分文字列'],
+        ['substring', '部分文字列'],
+        ['subsequence', '部分列'],
+        ['idempotent', '冪等部分列'],
+        ['commutative', '可換部分列'],
+        ['usedchars', '使用文字の包含'],
+        ['lastchar', '末尾文字の一致'],
+        ['rightGap', '右gap部分列'],
+        ['rightWeakGap', '右弱gap部分列'],
+        ['leftGap', '左gap部分列'],
+        ['leftWeakGap', '左弱gap部分列']
+      ];
+      const comparisonGapKinds = new Set(['rightGap', 'rightWeakGap', 'leftGap', 'leftWeakGap']);
+      const comparisonAlphabet = document.getElementById('comparison-alphabet');
+      const comparisonInputA = document.getElementById('comparison-input-a');
+      const comparisonInputB = document.getElementById('comparison-input-b');
+      const comparisonRelationSelect = document.getElementById('comparison-relation');
+      const comparisonResult = document.getElementById('comparison-result');
+      const comparisonTableBody = document.getElementById('comparison-table-body');
+      const comparisonStatus = document.getElementById('comparison-status');
+
+      function updateComparisonAlphabetUI() {
+        const alphabet = comparisonAlphabet.value;
+        const ordinalAlphabet = alphabet === 'ordinal-alphabet';
+        const texts = {
+          hiragana: 'カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。',
+          alphabet: 'A～Z・a～zを受け付け、小文字は大文字に統一します。',
+          digits: '半角数字の0～9だけを使用します。',
+          custom: '入力された文字のみを使用します。文字集合は翻訳画面と同じく、ひらがな・アルファベット・数字などから指定してください。',
+          'ordinal-alphabet': '順序数をコンマ区切りで入力'
+        };
+        document.getElementById('comparison-alphabet-help').textContent = texts[alphabet] || '';
+        document.getElementById('comparison-custom-wrap').hidden = alphabet !== 'custom';
+        document.getElementById('comparison-bound-wrap').hidden = !ordinalAlphabet;
+        comparisonInputA.placeholder = ordinalAlphabet ? '順序数をコンマ区切りで入力' : '文字列 A';
+        comparisonInputB.placeholder = ordinalAlphabet ? '順序数をコンマ区切りで入力' : '文字列 B';
+        clearComparisonResults();
+      }
+
+      function clearComparisonResults(message = '2つの文字列を入力して「比較する」を押してください。') {
+        if (window.MathJax && typeof window.MathJax.typesetClear === 'function') {
+          window.MathJax.typesetClear([comparisonStatus]);
+        }
+        comparisonResult.hidden = true;
+        comparisonTableBody.replaceChildren();
+        comparisonStatus.textContent = message;
+      }
+
+      function normalizeAndValidateComparisonString(source, alphabet, label) {
+        if (alphabet === 'hiragana') {
+          const normalized = normalizeTranslationHiragana(source);
+          if (![...normalized].every(char => translationHiraganaSet.has(char))) {
+            throw new Error(`${label}に文字集合に含まれない文字があります。`);
+          }
+          return normalized;
+        }
+        if (alphabet === 'alphabet') {
+          const normalized = source.toUpperCase();
+          if (![...normalized].every(char => /^[A-Z]$/.test(char))) {
+            throw new Error(`${label}にはA～Zのアルファベットだけを入力してください。`);
+          }
+          return normalized;
+        }
+        if (alphabet === 'digits') {
+          if (![...source].every(char => /^[0-9]$/.test(char))) {
+            throw new Error(`${label}には半角数字の0～9だけを入力してください。`);
+          }
+          return source;
+        }
+        if (alphabet === 'custom') {
+          const custom = new Set([...document.getElementById('comparison-custom').value]);
+          if (![...source].every(char => custom.has(char))) {
+            throw new Error(`${label}にユーザー定義の文字集合に含まれない文字があります。`);
+          }
+          return source;
+        }
+        return source;
+      }
+
+      function comparisonSubsequence(pattern, text) {
+        let cursor = 0;
+        for (const char of text) {
+          if (cursor < pattern.length && pattern[cursor] === char) cursor += 1;
+        }
+        return cursor === pattern.length;
+      }
+
+      function comparisonCustomOrderKind() {
+        const chars = [...new Set([...document.getElementById('comparison-custom').value])];
+        if (chars.length && chars.every(ch => /^[0-9]$/.test(ch))) return 'digits';
+        if (chars.length && chars.every(ch => /^[A-Z]$/.test(ch))) return 'alphabet-upper';
+        if (chars.length && chars.every(ch => /^[a-z]$/.test(ch))) return 'alphabet-lower';
+        if (chars.length && chars.every(ch => {
+          const normalized = normalizeTranslationHiragana(ch);
+          return [...normalized].length === 1 && translationHiraganaSet.has(normalized);
+        })) return 'hiragana';
+        return 'codepoint';
+      }
+
+      function comparisonCharacterRank(char, alphabet, customOrderKind = '') {
+        if (alphabet === 'hiragana' || customOrderKind === 'hiragana') {
+          const normalized = normalizeTranslationHiragana(char);
+          return translationKanaRank.has(normalized) ? translationKanaRank.get(normalized) : char.codePointAt(0);
+        }
+        if (alphabet === 'alphabet') return char.toUpperCase().charCodeAt(0) - 65;
+        if (alphabet === 'digits' || customOrderKind === 'digits') return char.charCodeAt(0) - 48;
+        if (customOrderKind === 'alphabet-upper' || customOrderKind === 'alphabet-lower') {
+          return char.toLowerCase().charCodeAt(0) - 97;
+        }
+        return char.codePointAt(0);
+      }
+
+      function comparisonOrderedAlphabet(alphabet) {
+        if (alphabet !== 'custom') return translationOrderedAlphabet(alphabet);
+        const chars = [...new Set([...document.getElementById('comparison-custom').value])];
+        const orderKind = comparisonCustomOrderKind();
+        return chars.sort((left, right) => {
+          const rankDifference = comparisonCharacterRank(left, alphabet, orderKind)
+            - comparisonCharacterRank(right, alphabet, orderKind);
+          return rankDifference || left.codePointAt(0) - right.codePointAt(0);
+        });
+      }
+
+      function comparisonCharacterRanks(alphabet) {
+        const ordered = comparisonOrderedAlphabet(alphabet);
+        return new Map(ordered.map((char, index) => [char, index]));
+      }
+
+      function comparisonSortDescending(values, ranks) {
+        return [...values].sort((left, right) => ranks.get(right) - ranks.get(left));
+      }
+
+      function comparisonArraysEqual(left, right) {
+        return left.length === right.length
+          && left.every((value, index) => value === right[index]);
+      }
+
+      function comparisonCompressAdjacent(values) {
+        const compressed = [];
+        for (const value of values) {
+          if (compressed.length === 0 || compressed[compressed.length - 1] !== value) {
+            compressed.push(value);
+          }
+        }
+        return compressed;
+      }
+
+      function comparisonIdempotentEquivalent(left, right) {
+        return comparisonArraysEqual(
+          comparisonCompressAdjacent(left),
+          comparisonCompressAdjacent(right)
+        );
+      }
+
+      function comparisonUsedCharactersEquivalent(left, right, ranks) {
+        const sortedLeft = comparisonCompressAdjacent(comparisonSortDescending(left, ranks));
+        const sortedRight = comparisonCompressAdjacent(comparisonSortDescending(right, ranks));
+        return comparisonArraysEqual(sortedLeft, sortedRight);
+      }
+
+      // 指定された部分列関係。各段階で、Aの先頭以上であるBの最左文字を選び、
+      // その文字より左（選んだ文字自身を含む）をBから捨てて再帰する。
+      // 成功の基底値は、指定どおり通常の○ではなく◦で表示する。
+      function comparisonGreedySubsequenceMark(a, b, ranks) {
+        let aIndex = 0;
+        let bStart = 0;
+        while (aIndex < a.length) {
+          if (a.length - aIndex > b.length - bStart) return '×';
+          const threshold = ranks.get(a[aIndex]);
+          let found = -1;
+          for (let j = bStart; j < b.length; j += 1) {
+            if (ranks.get(b[j]) >= threshold) {
+              found = j;
+              break;
+            }
+          }
+          if (found < 0) return '×';
+          aIndex += 1;
+          bStart = found + 1;
+        }
+        return '◦';
+      }
+
+      function compareComparisonLastCharacter(a, b, ranks, mode) {
+        const aEmpty = a.length === 0;
+        const bEmpty = b.length === 0;
+        if (mode === 'relation') {
+          if (aEmpty || bEmpty) return aEmpty && bEmpty;
+          return ranks.get(a[a.length - 1]) <= ranks.get(b[b.length - 1]);
+        }
+        if (mode === 'equivalence') {
+          if (aEmpty || bEmpty) return aEmpty && bEmpty;
+          return ranks.get(a[a.length - 1]) === ranks.get(b[b.length - 1]);
+        }
+        // 全順序拡張：Aが空なら常に○。Aが非空ならBも非空で、
+        // Bの末尾文字が五十音順（文字集合の順位）でAの末尾以上のとき○。
+        if (aEmpty) return true;
+        if (bEmpty) return false;
+        return ranks.get(b[b.length - 1]) >= ranks.get(a[a.length - 1]);
+      }
+
+      function parseComparisonOrdinalSequence(source, label, ordinalBound) {
+        if (!source.trim()) return [];
+        const entries = source.split(',');
+        if (entries.some(entry => !entry.trim())) {
+          throw new Error(`${label}が順序数列ではありません。`);
+        }
+        let values;
+        try {
+          values = entries.map(entry => parseTranslationOrdinal(entry.trim()));
+        } catch (_) {
+          throw new Error(`${label}が順序数列ではありません。`);
+        }
+        if (ordinalBound && values.some(value => compareOrdinal(value, ordinalBound) >= 0)) {
+          const error = new Error(`${label}に上限以上の順序数が含まれています。`);
+          error.code = 'COMPARISON_ORDINAL_BOUND';
+          error.label = label;
+          error.ordinalBound = ordinalBound;
+          throw error;
+        }
+        return values;
+      }
+
+      function readComparisonOrdinalBound() {
+        const source = document.getElementById('comparison-bound').value.trim();
+        if (!source) return null;
+        try {
+          return parseTranslationOrdinal(source);
+        } catch (_) {
+          // 翻訳画面と同様、不正な上限入力は上限なしとして扱う。
+          return null;
+        }
+      }
+
+      function showComparisonOrdinalBoundError(label, bound) {
+        clearComparisonResults('');
+        comparisonStatus.replaceChildren(
+          document.createTextNode(`${label}に`),
+          document.createTextNode(`\(${ordinalToTex(bound)}\)`),
+          document.createTextNode('以上の順序数が含まれています。')
+        );
+        if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+          window.MathJax.typesetPromise([comparisonStatus]).catch(() => {
+            comparisonStatus.textContent = `${label}に${ordinalToInput(bound)}以上の順序数が含まれています。`;
+          });
+        }
+      }
+
+      function comparisonSortOrdinalsDescending(values) {
+        return [...values].sort((left, right) => compareOrdinal(right, left));
+      }
+
+      function comparisonOrdinalArraysEqual(left, right) {
+        return left.length === right.length
+          && left.every((value, index) => compareOrdinal(value, right[index]) === 0);
+      }
+
+      function comparisonOrdinalLexOrder(left, right, reverse = false) {
+        const a = reverse ? [...left].reverse() : left;
+        const b = reverse ? [...right].reverse() : right;
+        const common = Math.min(a.length, b.length);
+        for (let i = 0; i < common; i += 1) {
+          const order = compareOrdinal(a[i], b[i]);
+          if (order !== 0) return order;
+        }
+        return a.length < b.length ? -1 : a.length > b.length ? 1 : 0;
+      }
+
+      function comparisonIsEpsilonOrdinal(value) {
+        return value.length === 1 && value[0].kind === 'eps' && value[0].coeff === 1n;
+      }
+
+      // E+n（n は0を含む有限順序数）の形かを調べる。
+      function comparisonEpsilonPlusFinite(value) {
+        const split = splitFiniteTail(value);
+        return split.limit.length === 1
+          && split.limit[0].kind === 'eps'
+          && split.limit[0].coeff === 1n
+          ? split
+          : null;
+      }
+
+      function comparisonIsOmegaEpsilonPlusPositiveFinite(value) {
+        if (value.length !== 1 || value[0].kind !== 'omega' || value[0].coeff !== 1n) return false;
+        const exponent = comparisonEpsilonPlusFinite(value[0].exp);
+        return !!exponent && exponent.finite > 0n;
+      }
+
+      function comparisonHasExceptionalPrincipalTerm(value) {
+        return value.some((term) => term.kind === 'eps'
+          || (term.kind === 'omega' && !!comparisonEpsilonPlusFinite(term.exp)));
+      }
+
+      function comparisonSplitAtThreshold(values, threshold) {
+        let split = 0;
+        while (split < values.length && compareOrdinal(values[split], threshold) >= 0) split += 1;
+        return { high: values.slice(0, split), low: values.slice(split) };
+      }
+
+      // 可換部分列の全順序拡張。入力列と各再帰段階の列は降順に保つ。
+      function comparisonOrdinalCommutativeOrder(valuesA, valuesB, bound) {
+        const a = comparisonSortOrdinalsDescending(valuesA);
+        const b = comparisonSortOrdinalsDescending(valuesB);
+        let calls = 0;
+        const maxCalls = 12000;
+
+        function compareByQuotientLayers(left, right, divisor, baseForDifferentLayer, depth) {
+          // 左から α を引く操作を何度も反復する代わりに、各文字 ξ=α*q+r
+          // (r<α) の商 q ごとにまとめる。最も高い q で異なる層だけを比較すれば、
+          // 指定された「高い部分が一致するまで左から α を引く」再帰と同じ結果になる。
+          const groups = (values) => {
+            const result = new Map();
+            for (const value of values) {
+              const division = divideOrdinal(value, divisor);
+              if (!isFiniteOrdinal(division.quotient)) {
+                throw new Error('順序数の全順序比較で有限商を取得できませんでした。');
+              }
+              const q = finiteValue(division.quotient);
+              if (!result.has(q)) result.set(q, []);
+              result.get(q).push(division.remainder);
+            }
+            return result;
+          };
+          const leftGroups = groups(left);
+          const rightGroups = groups(right);
+          const levels = [...new Set([...leftGroups.keys(), ...rightGroups.keys()])]
+            .sort((a, b) => a > b ? -1 : a < b ? 1 : 0);
+          for (const level of levels) {
+            const leftLayer = leftGroups.get(level) || [];
+            const rightLayer = rightGroups.get(level) || [];
+            if (!comparisonOrdinalArraysEqual(leftLayer, rightLayer)) {
+              return compareWords(leftLayer, rightLayer, baseForDifferentLayer(level), depth + 1);
+            }
+          }
+          return 0;
+        }
+
+        function compareWords(left, right, base, depth) {
+          calls += 1;
+          if (depth > 2000 || calls > maxCalls) {
+            throw new Error('順序数文字列の全順序比較が複雑すぎて計算できません。');
+          }
+          if (comparisonOrdinalArraysEqual(left, right)) return 0;
+          if (base === null) return comparisonOrdinalLexOrder(left, right);
+          if (isZero(base)) return comparisonOrdinalLexOrder(left, right);
+
+          // 文字集合がε数なら、まず長さを比較し、等しい場合だけ右端優先の辞書式順序。
+          if (comparisonIsEpsilonOrdinal(base)) {
+            if (left.length !== right.length) return left.length < right.length ? -1 : 1;
+            return comparisonOrdinalLexOrder(left, right, true);
+          }
+
+          // 文字集合が ω^(E+n)（n>0）の場合は、α=ω^(E+n-1) とする。
+          // 商 q ごとの層を高い順に見て、最初に異なる層を文字集合 α で比較する。
+          if (comparisonIsOmegaEpsilonPlusPositiveFinite(base)) {
+            const exponent = principalExponent(base[0]);
+            const previousExponent = translationOrdinalPredecessor(exponent);
+            const threshold = translationOmegaPower(previousExponent);
+            return compareByQuotientLayers(left, right, threshold, () => threshold, depth);
+          }
+
+          // 例外的な主項を含む上限は ω^x+y と分ける。
+          // α=ω^x、c は先頭主項の係数、tail はその後ろの加法標準形。
+          if (comparisonHasExceptionalPrincipalTerm(base)) {
+            const x = principalExponent(base[0]);
+            const threshold = makeOmegaPower(x);
+            const coefficient = base[0].coeff;
+            const tail = cloneOrdinal(base.slice(1));
+            return compareByQuotientLayers(
+              left,
+              right,
+              threshold,
+              (level) => level === coefficient ? tail : threshold,
+              depth
+            );
+          }
+
+          // 例外的な主項を含まない上限、または上限なしでは通常の辞書式順序。
+          return comparisonOrdinalLexOrder(left, right);
+        }
+
+        return compareWords(a, b, bound, 0);
+      }
+
+      // 部分列の全順序拡張。入力順を保ち、最大文字・その出現数・その直前の部分列を
+      // 順に比較する。上限が E+n の場合、両方が E 未満なら長さを先に比較する。
+      function comparisonOrdinalSubsequenceOrder(valuesA, valuesB, bound) {
+        const a = [...valuesA];
+        const b = [...valuesB];
+        const epsilonBase = bound === null ? null : comparisonEpsilonPlusFinite(bound);
+        const epsilon = epsilonBase ? epsilonBase.limit : null;
+        let calls = 0;
+        const maxCalls = 12000;
+
+        function compareWords(left, right, depth) {
+          calls += 1;
+          if (depth > 2000 || calls > maxCalls) {
+            throw new Error('部分列の順序数文字列の比較が複雑すぎて計算できません。');
+          }
+          if (comparisonOrdinalArraysEqual(left, right)) return 0;
+
+          // 上限が E+n で、両方とも E 未満に収まる場合。
+          if (epsilon !== null
+            && left.every((value) => compareOrdinal(value, epsilon) < 0)
+            && right.every((value) => compareOrdinal(value, epsilon) < 0)) {
+            if (left.length !== right.length) return left.length < right.length ? -1 : 1;
+            return comparisonOrdinalLexOrder(left, right);
+          }
+
+          // 空列は最小元。
+          if (left.length === 0) return -1;
+          if (right.length === 0) return 1;
+
+          let maximumLeft = left[0];
+          let maximumRight = right[0];
+          for (const value of left.slice(1)) {
+            if (compareOrdinal(value, maximumLeft) > 0) maximumLeft = value;
+          }
+          for (const value of right.slice(1)) {
+            if (compareOrdinal(value, maximumRight) > 0) maximumRight = value;
+          }
+          const maximumComparison = compareOrdinal(maximumLeft, maximumRight);
+          if (maximumComparison !== 0) return maximumComparison;
+
+          const countLeft = left.reduce((count, value) => count + (compareOrdinal(value, maximumLeft) === 0 ? 1 : 0), 0);
+          const countRight = right.reduce((count, value) => count + (compareOrdinal(value, maximumRight) === 0 ? 1 : 0), 0);
+          if (countLeft !== countRight) return countLeft < countRight ? -1 : 1;
+
+          const firstLeft = left.findIndex((value) => compareOrdinal(value, maximumLeft) === 0);
+          const firstRight = right.findIndex((value) => compareOrdinal(value, maximumRight) === 0);
+          const prefixComparison = compareWords(left.slice(0, firstLeft), right.slice(0, firstRight), depth + 1);
+          if (prefixComparison !== 0) return prefixComparison;
+          return compareWords(left.slice(firstLeft + 1), right.slice(firstRight + 1), depth + 1);
+        }
+
+        return compareWords(a, b, 0);
+      }
+
+      // 非順序数文字集合における全順序拡張。
+      // 文字列関係がWQOでない同一文字列・前置・後置・部分文字列は対象外。
+      function comparisonFiniteAlphabetExtensionOrder(kind, valuesA, valuesB, ranks, alphabet) {
+        const a = [...valuesA];
+        const b = [...valuesB];
+        const lex = (left, right) => {
+          const length = Math.min(left.length, right.length);
+          for (let i = 0; i < length; i += 1) {
+            const difference = ranks.get(left[i]) - ranks.get(right[i]);
+            if (difference !== 0) return difference < 0 ? -1 : 1;
+          }
+          return left.length === right.length ? 0 : left.length < right.length ? -1 : 1;
+        };
+        if (kind === 'subsequence') {
+          return comparisonFiniteAlphabetSubsequenceOrder(a, b, ranks);
+        }
+        if (kind === 'idempotent') {
+          return comparisonFiniteAlphabetSubsequenceOrder(
+            comparisonCompressAdjacent(a), comparisonCompressAdjacent(b), ranks
+          );
+        }
+        if (kind === 'commutative') {
+          return lex(comparisonSortDescending(a, ranks), comparisonSortDescending(b, ranks));
+        }
+        if (kind === 'usedchars') {
+          const left = comparisonCompressAdjacent(comparisonSortDescending(a, ranks));
+          const right = comparisonCompressAdjacent(comparisonSortDescending(b, ranks));
+          return lex(left, right);
+        }
+        if (['rightGap', 'rightWeakGap', 'leftGap', 'leftWeakGap'].includes(kind)) {
+          // 右gapは悪列生成アルゴリズムで使っていた再帰的な <_m による順序。
+          // 左gapは反転文字列で判定する。弱gapは両方の右端に最小文字0を付けて
+          // 右gapの全順序拡張で比較する（左弱gapでは反転後に0を付ける）。
+          const isLeft = kind === 'leftGap' || kind === 'leftWeakGap';
+          const isWeak = kind === 'rightWeakGap' || kind === 'leftWeakGap';
+          const left = isLeft ? [...a].reverse() : [...a];
+          const right = isLeft ? [...b].reverse() : [...b];
+          if (isWeak) {
+            const zeroChar = [...ranks.entries()].find(([, rank]) => rank === 0)?.[0];
+            if (zeroChar === undefined) {
+              throw new Error('弱gap全順序の比較に必要な最小文字0を取得できません。');
+            }
+            left.push(zeroChar);
+            right.push(zeroChar);
+          }
+          return comparisonFiniteAlphabetGapOrder(left, right, ranks);
+        }
+        return null;
+      }
+
+      // 有限文字集合での部分列全順序拡張：最大文字、出現数、最左最大文字で
+      // 分割した前後の部分列を順に再帰比較する。入力順は保存する。
+      function comparisonFiniteAlphabetSubsequenceOrder(valuesA, valuesB, ranks) {
+        let calls = 0;
+        function compareWords(left, right, depth) {
+          calls += 1;
+          if (depth > 2000 || calls > 12000) {
+            throw new Error('文字列の部分列全順序比較が複雑すぎて計算できません。');
+          }
+          if (left.length === right.length && left.every((value, i) => value === right[i])) return 0;
+          if (!left.length) return -1;
+          if (!right.length) return 1;
+          const maxLeft = left.reduce((m, x) => ranks.get(x) > ranks.get(m) ? x : m, left[0]);
+          const maxRight = right.reduce((m, x) => ranks.get(x) > ranks.get(m) ? x : m, right[0]);
+          const maxDiff = ranks.get(maxLeft) - ranks.get(maxRight);
+          if (maxDiff) return maxDiff < 0 ? -1 : 1;
+          const countLeft = left.filter(x => x === maxLeft).length;
+          const countRight = right.filter(x => x === maxRight).length;
+          if (countLeft !== countRight) return countLeft < countRight ? -1 : 1;
+          const firstLeft = left.indexOf(maxLeft);
+          const firstRight = right.indexOf(maxRight);
+          const prefix = compareWords(left.slice(0, firstLeft), right.slice(0, firstRight), depth + 1);
+          if (prefix) return prefix;
+          return compareWords(left.slice(firstLeft + 1), right.slice(firstRight + 1), depth + 1);
+        }
+        return compareWords([...valuesA], [...valuesB], 0);
+      }
+
+      // Gap悪列生成に使っていた全順序 <_m。
+      // 0で列をブロックに分け、先頭ブロックを1だけ下げた比較を先に行う。
+      // それが同じなら、後続ブロックの最大元・その個数・最初の最大元の前後を
+      // 同じ順序で再帰比較する。
+      function comparisonFiniteAlphabetGapOrder(valuesA, valuesB, ranks) {
+        const m = ranks.size;
+        const leftValues = valuesA.map(value => ranks.get(value));
+        const rightValues = valuesB.map(value => ranks.get(value));
+        if (leftValues.some(value => value === undefined) || rightValues.some(value => value === undefined)) {
+          throw new Error('gap全順序の比較に必要な文字順位を取得できません。');
+        }
+        const cache = new Map();
+        let calls = 0;
+
+        const splitBlocks = values => {
+          const blocks = [[]];
+          for (const value of values) {
+            if (value === 0) blocks.push([]);
+            else blocks[blocks.length - 1].push(value);
+          }
+          return blocks;
+        };
+        const joinBlocks = blocks => {
+          const result = [];
+          for (let i = 0; i < blocks.length; i += 1) {
+            if (i > 0) result.push(0);
+            result.push(...blocks[i]);
+          }
+          return result;
+        };
+
+        function compare(left, right, alphabetSize, depth) {
+          calls += 1;
+          if (depth > 2000 || calls > 30000) {
+            throw new Error('gap全順序の比較が複雑すぎて計算できません。');
+          }
+          const leftKey = left.join(',');
+          const rightKey = right.join(',');
+          const key = `${alphabetSize}|${leftKey};${rightKey}`;
+          if (cache.has(key)) return cache.get(key);
+
+          let result;
+          if (alphabetSize === 1) {
+            result = left.length < right.length ? -1 : left.length > right.length ? 1 : 0;
+          } else if (left.length === 0 || right.length === 0) {
+            result = left.length === 0 ? (right.length === 0 ? 0 : -1) : 1;
+          } else {
+            const leftBlocks = splitBlocks(left);
+            const rightBlocks = splitBlocks(right);
+            const leftFirstLower = leftBlocks[0].map(value => value - 1);
+            const rightFirstLower = rightBlocks[0].map(value => value - 1);
+            const firstComparison = compare(leftFirstLower, rightFirstLower, alphabetSize - 1, depth + 1);
+
+            if (firstComparison !== 0) {
+              result = firstComparison;
+            } else if (leftBlocks.length === 1 && rightBlocks.length === 1) {
+              result = 0;
+            } else if (leftBlocks.length === 1) {
+              result = -1;
+            } else if (rightBlocks.length === 1) {
+              result = 1;
+            } else {
+              const leftRest = leftBlocks.slice(1).map(block => block.map(value => value - 1));
+              const rightRest = rightBlocks.slice(1).map(block => block.map(value => value - 1));
+
+              const maximumOf = blocks => {
+                let maximum = blocks[0];
+                for (let i = 1; i < blocks.length; i += 1) {
+                  if (compare(blocks[i], maximum, alphabetSize - 1, depth + 1) > 0) maximum = blocks[i];
+                }
+                return maximum;
+              };
+              const leftMaximum = maximumOf(leftRest);
+              const rightMaximum = maximumOf(rightRest);
+              const maximumComparison = compare(leftMaximum, rightMaximum, alphabetSize - 1, depth + 1);
+
+              if (maximumComparison !== 0) {
+                result = maximumComparison;
+              } else {
+                const countMaximum = (blocks, maximum) => blocks.reduce(
+                  (count, block) => count + (compare(block, maximum, alphabetSize - 1, depth + 1) === 0 ? 1 : 0), 0
+                );
+                const leftCount = countMaximum(leftRest, leftMaximum);
+                const rightCount = countMaximum(rightRest, rightMaximum);
+
+                if (leftCount !== rightCount) {
+                  result = leftCount < rightCount ? -1 : 1;
+                } else {
+                  const firstMaximumIndex = (blocks, maximum) => blocks.findIndex(
+                    block => compare(block, maximum, alphabetSize - 1, depth + 1) === 0
+                  );
+                  const leftIndex = firstMaximumIndex(leftRest, leftMaximum);
+                  const rightIndex = firstMaximumIndex(rightRest, rightMaximum);
+                  const makeSide = (blocks, start, end) => {
+                    const selected = blocks.slice(start, end);
+                    return selected.length ? [0].concat(joinBlocks(selected)) : [];
+                  };
+                  const leftBefore = makeSide(leftBlocks, 1, leftIndex + 1);
+                  const rightBefore = makeSide(rightBlocks, 1, rightIndex + 1);
+                  result = compare(leftBefore, rightBefore, alphabetSize, depth + 1);
+                  if (result === 0) {
+                    const leftAfter = makeSide(leftBlocks, leftIndex + 2, leftBlocks.length);
+                    const rightAfter = makeSide(rightBlocks, rightIndex + 2, rightBlocks.length);
+                    result = compare(leftAfter, rightAfter, alphabetSize, depth + 1);
+                  }
+                }
+              }
+            }
+          }
+
+          cache.set(key, result);
+          cache.set(`${alphabetSize}|${rightKey};${leftKey}`, -result);
+          return result;
+        }
+
+        return compare(leftValues, rightValues, m, 0);
+      }
+
+      function comparisonGap(pattern, text, weak, isLeft, alphabet) {
+        const orderedAlphabet = comparisonOrderedAlphabet(alphabet);
+        const rankMap = new Map(orderedAlphabet.map((char, index) => [char, index]));
+        const pat = isLeft ? [...pattern].reverse() : pattern;
+        const target = isLeft ? [...text].reverse() : text;
+        if (pat.length === 0) return true;
+        if (pat.length > target.length) return false;
+        const ranks = pat.map(char => rankMap.get(char));
+        if (ranks.some(rank => rank === undefined)) {
+          throw new Error('gap判定に必要な文字順位を取得できません。文字集合を確認してください。');
+        }
+        const matchMasks = new Map();
+        for (let i = 0; i < pat.length; i += 1) {
+          matchMasks.set(pat[i], (matchMasks.get(pat[i]) || 0n) | (1n << BigInt(i)));
+        }
+        const skipMasks = new Array(orderedAlphabet.length).fill(0n);
+        let cumulative = 0n;
+        for (let rank = 0; rank < orderedAlphabet.length; rank += 1) {
+          for (let i = 0; i < ranks.length; i += 1) {
+            if (ranks[i] === rank) cumulative |= 1n << BigInt(i);
+          }
+          skipMasks[rank] = cumulative;
+        }
+        let active = 1n;
+        const doneBit = 1n << BigInt(pat.length);
+        for (const char of target) {
+          const rank = rankMap.get(char);
+          if (rank === undefined) throw new Error('gap判定に必要な文字順位を取得できません。');
+          active = (active & skipMasks[rank]) | ((active & (matchMasks.get(char) || 0n)) << 1n);
+          if (weak) active |= 1n;
+          if (active & doneBit) return true;
+        }
+        return false;
+      }
+
+      function compareStringRelation(kind, a, b, alphabet) {
+        const top = [...a];
+        const bottom = [...b];
+        if (kind === 'equal') return top.length === bottom.length && top.every((ch, i) => ch === bottom[i]);
+        if (kind === 'prefix') return top.length <= bottom.length && top.every((ch, i) => ch === bottom[i]);
+        if (kind === 'suffix') {
+          if (top.length > bottom.length) return false;
+          const offset = bottom.length - top.length;
+          return top.every((ch, i) => ch === bottom[offset + i]);
+        }
+        if (kind === 'substring') {
+          if (top.length === 0) return true;
+          if (top.length > bottom.length) return false;
+          for (let start = 0; start <= bottom.length - top.length; start += 1) {
+            let matched = true;
+            for (let i = 0; i < top.length; i += 1) {
+              if (top[i] !== bottom[start + i]) { matched = false; break; }
+            }
+            if (matched) return true;
+          }
+          return false;
+        }
+        if (kind === 'subsequence') return comparisonGreedySubsequenceMark(top, bottom, comparisonCharacterRanks(alphabet)) === '◦';
+        if (kind === 'idempotent') {
+          const compressed = [];
+          for (const ch of top) if (!compressed.length || compressed[compressed.length - 1] !== ch) compressed.push(ch);
+          return comparisonSubsequence(compressed, bottom);
+        }
+        if (kind === 'commutative') {
+          const ranks = comparisonCharacterRanks(alphabet);
+          const sortedTop = comparisonSortDescending(top, ranks);
+          const sortedBottom = comparisonSortDescending(bottom, ranks);
+          return sortedTop.length <= sortedBottom.length
+            && sortedTop.every((char, index) => ranks.get(char) <= ranks.get(sortedBottom[index]));
+        }
+        if (kind === 'usedchars') {
+          const set = new Set(bottom);
+          return top.every(ch => set.has(ch));
+        }
+        if (kind === 'lastchar') {
+          return compareComparisonLastCharacter(top, bottom, comparisonCharacterRanks(alphabet), 'relation');
+        }
+        if (kind === 'rightGap') return comparisonGap(top, bottom, false, false, alphabet);
+        if (kind === 'rightWeakGap') return comparisonGap(top, bottom, true, false, alphabet);
+        if (kind === 'leftGap') return comparisonGap(top, bottom, false, true, alphabet);
+        if (kind === 'leftWeakGap') return comparisonGap(top, bottom, true, true, alphabet);
+        throw new Error('未対応の文字列関係です。');
+      }
+
+      function appendComparisonCell(row, value, className = '') {
+        const cell = document.createElement('td');
+        const mark = document.createElement('span');
+        mark.className = `comparison-mark ${className}`.trim();
+        mark.textContent = value;
+        cell.appendChild(mark);
+        row.appendChild(cell);
+      }
+
+      function runStringComparison() {
+        const alphabet = comparisonAlphabet.value;
+        const selected = comparisonRelationSelect.value;
+        const relations = selected === 'all'
+          ? comparisonRelationList
+          : comparisonRelationList.filter(([kind]) => kind === selected);
+        const ordinalAlphabet = alphabet === 'ordinal-alphabet';
+        let ordinalBound = null;
+        let a = comparisonInputA.value;
+        let b = comparisonInputB.value;
+        try {
+          if (ordinalAlphabet) {
+            ordinalBound = readComparisonOrdinalBound();
+            a = parseComparisonOrdinalSequence(a, '文字列A', ordinalBound);
+            b = parseComparisonOrdinalSequence(b, '文字列B', ordinalBound);
+          } else {
+            a = normalizeAndValidateComparisonString(a, alphabet, '文字列A');
+            b = normalizeAndValidateComparisonString(b, alphabet, '文字列B');
+          }
+          comparisonTableBody.replaceChildren();
+          const ranks = ordinalAlphabet ? null : comparisonCharacterRanks(alphabet);
+          for (const [kind, name] of relations) {
+            const row = document.createElement('tr');
+            const nameCell = document.createElement('th');
+            nameCell.scope = 'row';
+            nameCell.textContent = name;
+            row.appendChild(nameCell);
+
+            if (ordinalAlphabet) {
+              // 順序数文字集合では、文字列関係と同値性は未定義のままにする。
+              appendComparisonCell(row, '?', 'unknown');
+              appendComparisonCell(row, '?', 'unknown');
+              if (kind === 'commutative') {
+                const order = comparisonOrdinalCommutativeOrder(a, b, ordinalBound);
+                appendComparisonCell(row, order <= 0 ? '○' : '×', order <= 0 ? 'yes' : 'no');
+              } else if (kind === 'subsequence') {
+                const order = comparisonOrdinalSubsequenceOrder(a, b, ordinalBound);
+                appendComparisonCell(row, order <= 0 ? '○' : '×', order <= 0 ? 'yes' : 'no');
+              } else {
+                appendComparisonCell(row, '?', 'unknown');
+              }
+              comparisonTableBody.appendChild(row);
+              continue;
+            }
+
+            if (kind === 'subsequence') {
+              const mark = comparisonGreedySubsequenceMark([...a], [...b], ranks);
+              const equivalent = a === b;
+              appendComparisonCell(row, mark, mark === '◦' ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              appendComparisonCell(row, '?', 'unknown');
+            } else if (kind === 'idempotent') {
+              const valid = compareStringRelation(kind, a, b, alphabet);
+              const equivalent = comparisonIdempotentEquivalent([...a], [...b]);
+              appendComparisonCell(row, valid ? '○' : '×', valid ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              appendComparisonCell(row, '?', 'unknown');
+            } else if (kind === 'commutative') {
+              const sortedA = comparisonSortDescending([...a], ranks);
+              const sortedB = comparisonSortDescending([...b], ranks);
+              const relation = sortedA.length <= sortedB.length
+                && sortedA.every((value, index) => ranks.get(value) <= ranks.get(sortedB[index]));
+              const equivalent = sortedA.length === sortedB.length
+                && sortedA.every((value, index) => ranks.get(value) === ranks.get(sortedB[index]));
+              appendComparisonCell(row, relation ? '○' : '×', relation ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              appendComparisonCell(row, '?', 'unknown');
+            } else if (kind === 'usedchars') {
+              const valid = compareStringRelation(kind, a, b, alphabet);
+              const equivalent = comparisonUsedCharactersEquivalent([...a], [...b], ranks);
+              appendComparisonCell(row, valid ? '○' : '×', valid ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              appendComparisonCell(row, '?', 'unknown');
+            } else if (kind === 'lastchar') {
+              const relation = compareComparisonLastCharacter([...a], [...b], ranks, 'relation');
+              const equivalent = compareComparisonLastCharacter([...a], [...b], ranks, 'equivalence');
+              const extension = compareComparisonLastCharacter([...a], [...b], ranks, 'extension');
+              appendComparisonCell(row, relation ? '○' : '×', relation ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              appendComparisonCell(row, extension ? '○' : '×', extension ? 'yes' : 'no');
+            } else {
+              const valid = compareStringRelation(kind, a, b, alphabet);
+              const equivalent = a === b;
+              appendComparisonCell(row, valid ? '○' : '×', valid ? 'yes' : 'no');
+              appendComparisonCell(row, equivalent ? '○' : '×', equivalent ? 'yes' : 'no');
+              if (['equal', 'prefix', 'suffix', 'substring'].includes(kind)) {
+                appendComparisonCell(row, '－', 'unknown');
+              } else {
+                const extension = comparisonFiniteAlphabetExtensionOrder(kind, [...a], [...b], ranks, alphabet);
+                if (extension === null) appendComparisonCell(row, '?', 'unknown');
+                else appendComparisonCell(row, extension <= 0 ? '○' : '×', extension <= 0 ? 'yes' : 'no');
+              }
+            }
+            comparisonTableBody.appendChild(row);
+          }
+          comparisonResult.hidden = false;
+          comparisonStatus.textContent = ordinalAlphabet
+            ? '順序数列としての構文と上限を確認しました。文字列関係・同値性は「?」で表示し、部分列・可換部分列の全順序拡張関係は指定された順序で判定しました。'
+            : 'AからBへの関係を判定しました。未定義の同値性・全順序拡張関係は「?」で表示しています。';
+        } catch (error) {
+          if (error && error.code === 'COMPARISON_ORDINAL_BOUND') {
+            showComparisonOrdinalBoundError(error.label, error.ordinalBound);
+          } else {
+            clearComparisonResults(error instanceof Error ? error.message : String(error));
+          }
+        }
+      }
+
+      comparisonAlphabet.addEventListener('change', updateComparisonAlphabetUI);
+      document.getElementById('comparison-custom').addEventListener('input', () => clearComparisonResults('ユーザー定義の文字集合が変更されました。「比較する」を押してください。'));
+      document.getElementById('comparison-bound').addEventListener('input', () => clearComparisonResults('順序数の上限が変更されました。「比較する」を押してください。'));
+      comparisonInputA.addEventListener('input', () => clearComparisonResults('入力が変更されました。「比較する」を押してください。'));
+      comparisonInputB.addEventListener('input', () => clearComparisonResults('入力が変更されました。「比較する」を押してください。'));
+      comparisonRelationSelect.addEventListener('change', () => clearComparisonResults('比較する関係を変更しました。「比較する」を押してください。'));
+      document.getElementById('comparison-run-button').addEventListener('click', runStringComparison);
+      document.getElementById('comparison-clear-button').addEventListener('click', () => {
+        comparisonInputA.value = '';
+        comparisonInputB.value = '';
+        clearComparisonResults('入力欄を消去しました。');
+      });
+      updateComparisonAlphabetUI();
 
       // テストや他のページから計算規則を検証できるよう、公開APIを小さくまとめる。
       window.OrdinalCalculator = {
@@ -2470,14 +3912,33 @@
         power: powerOrdinal,
         toTex: ordinalToTex,
         toInput: ordinalToInput,
+        compareStrings: (a, b, relation, alphabet = 'hiragana') => {
+          if (alphabet === 'ordinal-alphabet') return null;
+          const normalizedA = normalizeAndValidateComparisonString(a, alphabet, '文字列A');
+          const normalizedB = normalizeAndValidateComparisonString(b, alphabet, '文字列B');
+          return compareStringRelation(relation, normalizedA, normalizedB, alphabet);
+        },
+        compareOrdinalStringExtensions: {
+          commutative: comparisonOrdinalCommutativeOrder,
+          subsequence: comparisonOrdinalSubsequenceOrder
+        },
         translation: {
           ordinalToSameLast: translationOrdinalToSameLast,
           sameLastToOrdinal: translationSameLastToOrdinal,
           ordinalToLetterInclusion: translationOrdinalToLetterInclusion,
           letterInclusionToOrdinal: translationLetterInclusionToOrdinal,
           ordinalToSubsequence: translationOrdinalToSubsequence,
+          ordinalToIdempotentSubsequence: translationOrdinalToIdempotentSubsequence,
+          idempotentSubsequenceToOrdinal: translationIdempotentSubsequenceToOrdinal,
           ordinalToRightGap: translationOrdinalToRightGap,
           rightGapToOrdinal: translationRightGapToOrdinal,
+          ordinalToLeftGap: translationOrdinalToLeftGap,
+          leftGapToOrdinal: translationLeftGapToOrdinal,
+          ordinalToRightWeakGap: translationOrdinalToRightWeakGap,
+          rightWeakGapToOrdinal: translationRightWeakGapToOrdinal,
+          ordinalToLeftWeakGap: translationOrdinalToLeftWeakGap,
+          leftWeakGapToOrdinal: translationLeftWeakGapToOrdinal,
+          convertGapType: translationConvertGapType,
           rightGapBound: translationRightGapBound,
           rightGapThreshold: translationRightGapThreshold,
           ordinalToCommutativeSubsequence: translationOrdinalToCommutativeSubsequence,
