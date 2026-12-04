@@ -3519,8 +3519,8 @@
         }
         if (['rightGap', 'rightWeakGap', 'leftGap', 'leftWeakGap'].includes(kind)) {
           // 右gapは悪列生成アルゴリズムで使っていた再帰的な <_m による順序。
-          // 左gapは反転文字列で判定する。弱gapは両方の右端に最小文字0を付けて
-          // 右gapの全順序拡張で比較する（左弱gapでは反転後に0を付ける）。
+          // 左gapは反転文字列で判定する。弱gapは両方の先頭に最小文字0を付けて
+          // 右gapの全順序拡張で比較する（左弱gapでは反転後に先頭へ0を付ける）。
           const isLeft = kind === 'leftGap' || kind === 'leftWeakGap';
           const isWeak = kind === 'rightWeakGap' || kind === 'leftWeakGap';
           const left = isLeft ? [...a].reverse() : [...a];
@@ -3530,8 +3530,8 @@
             if (zeroChar === undefined) {
               throw new Error('弱gap全順序の比較に必要な最小文字0を取得できません。');
             }
-            left.push(zeroChar);
-            right.push(zeroChar);
+            left.unshift(zeroChar);
+            right.unshift(zeroChar);
           }
           return comparisonFiniteAlphabetGapOrder(left, right, ranks);
         }
