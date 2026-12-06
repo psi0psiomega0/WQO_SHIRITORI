@@ -117,6 +117,22 @@
     #translation-status { margin:12px 0 0; color:#9a563d; font-size:13px; white-space:pre-wrap; }
     @media (max-width:680px) { .translation-grid { grid-template-columns:1fr; } }
 
+    .fundamental-settings { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fffefa; }
+    .fundamental-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+    .fundamental-settings label, .fundamental-method label { display:block; margin:7px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
+    .fundamental-settings select, .fundamental-settings input, .fundamental-method input { width:100%; min-width:0; padding:10px 11px; border:1px solid #dcded5; border-radius:9px; color:var(--ink); background:#fff; font:inherit; }
+    .fundamental-settings select:focus, .fundamental-settings input:focus, .fundamental-method input:focus { outline:none; border-color:#91ad98; box-shadow:0 0 0 3px rgba(82,119,100,.12); }
+    .fundamental-input-area { margin:0 0 16px; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
+    .fundamental-input-area h3 { margin:0 0 10px; color:var(--green-dark); font-size:15px; }
+    .fundamental-methods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .fundamental-method { min-width:0; padding:15px 16px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
+    .fundamental-method h3 { margin:0 0 8px; color:var(--green-dark); font-size:14px; }
+    .fundamental-method p { margin:0 0 10px; font-size:13px; }
+    .fundamental-inline-input { display:inline-block !important; width:5.5em !important; margin:0 4px; padding:5px 7px !important; vertical-align:middle; text-align:center; }
+    .fundamental-method .formula-input { width:min(100%, 18em) !important; text-align:left; font-family:ui-monospace, SFMono-Regular, Consolas, monospace; }
+    #fundamental-status { margin:12px 0 0; color:#9a563d; font-size:13px; white-space:pre-wrap; }
+    @media (max-width:680px) { .fundamental-settings-grid, .fundamental-methods { grid-template-columns:1fr; } }
+
     .comparison-settings { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fffefa; }
     .comparison-settings label { display:block; margin:7px 0 5px; color:var(--green-dark); font-size:12px; font-weight:800; }
     .comparison-settings select, .comparison-settings input, .comparison-controls select {
@@ -254,11 +270,13 @@
       </div>
       <div class="syntax-note">
         <strong>入力記号：</strong>
-        自然数は十進表記で入力します。<code>w</code> または <code>ω</code> は \(\omega\)、<code>e(式)</code> または <code>ε(式)</code> は \(\varepsilon_{式}\) です。<code>+</code> は和、<code>*</code> は順序数の積、<code>^</code> は順序数の冪です。<code>()</code> と <code>{}</code> で優先順位を指定できます。冪は右結合、和と積は左結合です。暗黙の積は使いません。
+        自然数は十進表記で入力します。<code>w</code> または <code>ω</code> は \(\omega\)、<code>e(式)</code> または <code>ε(式)</code> は \(\varepsilon_{式}\) です。<code>+</code> は和、<code>*</code> は順序数の積、<code>^</code> は順序数の冪です。<code>()</code> と <code>{}</code> で優先順位を指定できます。冪は右結合、和と積は左結合です。暗黙の積は使いません。ノルムは、0を0、和をノルムの和、自然数倍をノルムの自然数倍とし、ω<sup>α</sup>とε<sub>α</sub>のノルムをαのノルム+1として計算します。
       </div>
       <div class="actions" aria-label="計算操作">
         <button class="action-button" type="button" data-action="normalize-a">αを標準化</button>
         <button class="action-button" type="button" data-action="normalize-b">βを標準化</button>
+        <button class="action-button" type="button" data-action="norm-a">αのノルム</button>
+        <button class="action-button" type="button" data-action="norm-b">βのノルム</button>
         <button class="action-button" type="button" data-action="compare">αとβを比較</button>
         <button class="action-button" type="button" data-action="subtract">β−α（α+γ=β）</button>
         <button class="action-button" type="button" data-action="divide">β÷α（β = α × γ + δ、δ &lt; α）</button>
@@ -431,6 +449,74 @@
       <p id="comparison-status" role="status">2つの文字列を入力して「比較する」を押してください。</p>
     </section>
 
+    <section class="panel" aria-labelledby="fundamental-heading">
+      <h2 id="fundamental-heading">基本列の計算</h2>
+      <p class="intro">表現形式と文字集合を選び、列を入力してください。基本列の計算結果は、入力欄の最下行より下に追加されます。</p>
+      <div class="fundamental-settings" id="fundamental-settings">
+        <div class="fundamental-settings-grid">
+          <div>
+            <label for="fundamental-type">表現形式</label>
+            <select id="fundamental-type">
+              <option value="ordinal">順序数</option>
+              <option value="ordinal-norm">順序数(ノルム)</option>
+              <option value="subsequence">部分列</option>
+              <option value="idempotent-subsequence">冪等部分列</option>
+              <option value="commutative-subsequence">可換部分列</option>
+              <option value="letter-inclusion">使用文字の包含</option>
+              <option value="same-last">末尾文字の一致</option>
+              <option value="right-gap">右gap部分列</option>
+              <option value="right-weak-gap">右弱gap部分列</option>
+              <option value="left-gap">左gap部分列</option>
+              <option value="left-weak-gap">左弱gap部分列</option>
+            </select>
+          </div>
+          <div id="fundamental-alphabet-control">
+            <label for="fundamental-alphabet">文字集合</label>
+            <select id="fundamental-alphabet">
+              <option value="hiragana">ひらがな</option>
+              <option value="alphabet">アルファベット</option>
+              <option value="digits">数字</option>
+              <option value="custom">ユーザー定義</option>
+              <option value="ordinal-alphabet">順序数</option>
+            </select>
+          </div>
+        </div>
+        <p class="translation-help" id="fundamental-alphabet-help">カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。</p>
+        <div id="fundamental-custom-wrap" hidden>
+          <label for="fundamental-custom">使用する文字</label>
+          <input id="fundamental-custom" type="text" autocomplete="off" spellcheck="false" placeholder="文字集合を入力">
+        </div>
+        <div id="fundamental-bound-wrap" hidden>
+          <label for="fundamental-bound">文字として使う順序数の上限</label>
+          <input id="fundamental-bound" type="text" spellcheck="false" placeholder="">
+          <p class="translation-help">入力した順序数未満の順序数を文字として使います。空欄の場合は上限を指定しません。</p>
+        </div>
+      </div>
+      <div class="fundamental-input-area">
+        <h3>列</h3>
+        <div class="translation-numbered-input">
+          <div class="translation-line-numbers" id="fundamental-line-numbers" aria-hidden="true">1</div>
+          <textarea id="fundamental-input" spellcheck="false" autocapitalize="off" wrap="off" placeholder="1行に1つずつ入力"></textarea>
+        </div>
+        <p class="translation-help" id="fundamental-input-help" hidden></p>
+      </div>
+      <div class="fundamental-methods">
+        <div class="fundamental-method">
+          <h3>最下行の基本列を並べる</h3>
+          <p>最下行に対して、その基本列を最下行の下に順番に並べていきます。</p>
+          <p>基本列の <input class="fundamental-inline-input" id="fundamental-range-start" type="number" min="0" step="1" value="0" aria-label="基本列の開始番号"> 番目から <input class="fundamental-inline-input" id="fundamental-range-end" type="number" min="0" step="1" value="5" aria-label="基本列の終了番号"> 番目まで</p>
+          <button class="action-button primary" type="button" id="fundamental-range-button">基本列を追加</button>
+        </div>
+        <div class="fundamental-method">
+          <h3>最下行から基本列を取り続ける</h3>
+          <p>i行目に <input class="fundamental-inline-input formula-input" id="fundamental-index-formula" type="text" inputmode="text" value="i" spellcheck="false" autocomplete="off" aria-label="iを変数とする基本列番号の式"> 番目の基本列を取る操作を <input class="fundamental-inline-input" id="fundamental-repeat-count" type="number" min="1" step="1" value="10" aria-label="繰り返し回数"> 回繰り返す</p>
+          <p class="translation-help">iは1始まりの行番号です。式では i、+ − * / ^、小数、括弧、min、max、abs、floor、ceil、sqrt、exp(a,b)、log(a,b)、root(a,n)、slog(a) を使用できます。exp(a,b)=a^b、log(a,b)=log_a(b)、root(a,n)=aのn乗根です。slogは底2のテトレーションの逆関数を連続化した関数です。式は実数として評価した後、floorで整数化します。</p>
+          <button class="action-button primary" type="button" id="fundamental-repeat-button">基本列を取り続ける</button>
+        </div>
+      </div>
+      <p id="fundamental-status" role="status">順序数形式・順序数(ノルム)形式と、有限文字集合の部分列・可換部分列・使用文字の包含・末尾文字の一致形式に対応しています。他の表現形式は未実装です。</p>
+    </section>
+
   </main>
 
   <script>
@@ -481,6 +567,25 @@
           if (coefficient !== 0) return coefficient;
         }
         return compareBigInt(BigInt(a.length), BigInt(b.length));
+      }
+
+      // ノルム：和は加法的、自然数倍は係数倍、ω^α と ε_α のノルムは |α|+1。
+      function ordinalNorm(value) {
+        let result = 0n;
+        for (const term of value) {
+          let principalNorm;
+          if (term.kind === 'one') {
+            principalNorm = 1n;
+          } else if (term.kind === 'omega') {
+            principalNorm = ordinalNorm(term.exp) + 1n;
+          } else if (term.kind === 'eps') {
+            principalNorm = ordinalNorm(term.index) + 1n;
+          } else {
+            throw new Error('ノルムを計算できない順序数の項があります。');
+          }
+          result += term.coeff * principalNorm;
+        }
+        return result;
       }
 
       // α + γ = β を満たす右側の差 γ を返す（α <= β の場合）。
@@ -1049,6 +1154,15 @@
             const value = evaluateInput(id);
             const name = action === 'normalize-a' ? '\\alpha' : '\\beta';
             setResult(`${action === 'normalize-a' ? 'α' : 'β'} の標準形`, `${name}=${ordinalToTex(value)}`, '入力式を評価し、ε関数付きCantor標準形に変換しました。', '', ordinalToInput(value));
+            return;
+          }
+          if (action === 'norm-a' || action === 'norm-b') {
+            const isAlpha = action === 'norm-a';
+            const value = evaluateInput(isAlpha ? 'input-a' : 'input-b');
+            const norm = ordinalNorm(value);
+            const symbol = isAlpha ? '\\alpha' : '\\beta';
+            const label = isAlpha ? 'α' : 'β';
+            setResult(`${label} のノルム`, `\\lVert${symbol}\\rVert=${norm.toString()}`, `${label}=${ordinalToInput(value)}。和はノルムの和、自然数倍はノルムの自然数倍、ω^γ と ε_γ のノルムは γ のノルム+1 として計算しました。`, '', `‖${label}‖ = ${norm.toString()}`);
             return;
           }
 
@@ -3045,6 +3159,968 @@
         refreshTranslationLineNumbers();
         document.getElementById('translation-status').textContent = '入力欄を消去しました。';
       });
+
+      // 基本列UI。各表現形式の具体的な基本列規則は calculateFundamentalSequenceTerm に接続する。
+      const fundamentalType = document.getElementById('fundamental-type');
+      const fundamentalAlphabet = document.getElementById('fundamental-alphabet');
+      const fundamentalInput = document.getElementById('fundamental-input');
+      const fundamentalLineNumbers = document.getElementById('fundamental-line-numbers');
+      const fundamentalStatus = document.getElementById('fundamental-status');
+
+      function updateFundamentalLineNumbers() {
+        const lineCount = Math.max(1, fundamentalInput.value.split(/\r\n|\r|\n/).length);
+        fundamentalLineNumbers.textContent = Array.from({ length: lineCount }, (_, index) => String(index + 1)).join('\n');
+        fundamentalLineNumbers.scrollTop = fundamentalInput.scrollTop;
+      }
+
+      function updateFundamentalUI() {
+        const normedOrdinalType = fundamentalType.value === 'ordinal-norm';
+        const alphabet = fundamentalAlphabet.value;
+        const ordinalAlphabet = alphabet === 'ordinal-alphabet';
+        // 「順序数(ノルム)」は順序数列ではなく、各行が単一の順序数。
+        // 文字集合の選択は不要なので、この形式では選択欄を隠す。
+        document.getElementById('fundamental-alphabet-control').hidden = normedOrdinalType;
+        const helpText = {
+          hiragana: 'カタカナはひらがなに統一し、小文字は大文字とみなし、濁点や半濁点や伸ばし棒は削除します。',
+          alphabet: 'A～Z・a～zを受け付け、小文字は大文字に統一します。',
+          digits: '半角数字の0～9だけを使用します。',
+          custom: '入力された文字のみを使用します。',
+          'ordinal-alphabet': '各文字を順序数として扱い、コンマで区切って入力します。使用する順序数は、指定した上限未満です。'
+        };
+        document.getElementById('fundamental-alphabet-help').textContent = helpText[alphabet] || '';
+        document.getElementById('fundamental-custom-wrap').hidden = normedOrdinalType || alphabet !== 'custom';
+        document.getElementById('fundamental-bound-wrap').hidden = normedOrdinalType || !ordinalAlphabet;
+        [...fundamentalType.options].forEach((option) => {
+          const unavailable = translationIsGapType(option.value)
+            || option.value === 'idempotent-subsequence'
+            || option.value === 'letter-inclusion'
+            || option.value === 'commutative-subsequence'
+            || option.value === 'same-last';
+          option.hidden = ordinalAlphabet && unavailable;
+        });
+        if (ordinalAlphabet && fundamentalType.selectedOptions[0]?.hidden) fundamentalType.value = 'subsequence';
+        const singleOrdinal = fundamentalType.value === 'ordinal' || normedOrdinalType;
+        const ordinalSequence = !singleOrdinal && ordinalAlphabet;
+        const inputHelp = document.getElementById('fundamental-input-help');
+        inputHelp.hidden = !ordinalSequence;
+        inputHelp.textContent = ordinalSequence ? '順序数をコンマ区切りで入力します。' : '';
+        fundamentalInput.placeholder = singleOrdinal
+          ? '1行に1つずつ順序数を入力'
+          : ordinalSequence ? '順序数をコンマ区切りで入力' : '1行に1つずつ入力';
+        document.querySelector('#fundamental-heading + .intro').textContent = normedOrdinalType
+          ? '表現形式を選び、1行に1つずつ順序数を入力してください。基本列の計算結果は、入力欄の最下行より下に追加されます。'
+          : '表現形式と文字集合を選び、列を入力してください。基本列の計算結果は、入力欄の最下行より下に追加されます。';
+      }
+
+      function parseFundamentalOrdinalBound() {
+        if (fundamentalType.value === 'ordinal' || fundamentalType.value === 'ordinal-norm') return null;
+        if (fundamentalAlphabet.value !== 'ordinal-alphabet') return null;
+        const source = document.getElementById('fundamental-bound').value.trim();
+        if (!source) return null;
+        try { return parseTranslationOrdinal(source); }
+        catch (_) { throw new Error('文字として使う順序数の上限が正しくありません。'); }
+      }
+
+      function validateFundamentalRow(row, type, alphabet, ordinalBound) {
+        if (row.length === 0) {
+          if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence') return;
+          throw new Error('最下行が空です。');
+        }
+        if (type === 'ordinal' || type === 'ordinal-norm') {
+          try { parseTranslationOrdinal(row); }
+          catch (_) { throw new Error('最下行が順序数として認識できません。'); }
+          return;
+        }
+        if (alphabet === 'ordinal-alphabet') {
+          try { parseTranslationOrdinalSequence(row, ordinalBound); }
+          catch (error) {
+            if (error && error.code === 'ORDINAL_BOUND') throw new Error('最下行に上限以上の順序数が含まれています。');
+            throw new Error('最下行が順序数列として認識できません。');
+          }
+          return;
+        }
+        const customSet = new Set([...document.getElementById('fundamental-custom').value]);
+        const valid = alphabet === 'custom'
+          ? customSet.size > 0 && [...row].every((ch) => customSet.has(ch))
+          : validateTranslationString(row, alphabet);
+        if (!valid) throw new Error('最下行に文字集合に含まれない文字があります。');
+      }
+
+      // 関数入力はJavaScriptとして実行せず、実数式の字句解析・構文解析を行う。
+      // iは1始まりの行番号。Number（IEEE 754倍精度浮動小数点数）で評価し、
+      // 基本列番号として使う際にfloorを適用して非負整数にする。
+      const expressionCache = new Map();
+      const MAX_EXPRESSION_CHARS = 256;
+      const MAX_EXPRESSION_TOKENS = 256;
+      const MAX_EXPRESSION_DEPTH = 64;
+
+      function tokenizeRealExpression(source) {
+        if (!source || source.length > MAX_EXPRESSION_CHARS) throw new Error('式は256文字以内で入力してください。');
+        const tokens = [];
+        let pos = 0;
+        while (pos < source.length) {
+          if (/\s/.test(source[pos])) { pos++; continue; }
+          const rest = source.slice(pos);
+          const number = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+          if (number) {
+            const value = Number(number[0]);
+            if (!Number.isFinite(value)) throw new Error(`数値「${number[0]}」が大きすぎます。`);
+            tokens.push({ type: 'number', value });
+            pos += number[0].length;
+          } else {
+            const ident = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+            if (ident) {
+              tokens.push({ type: 'identifier', value: ident[0] });
+              pos += ident[0].length;
+            } else if ('+-*/^(),'.includes(source[pos])) {
+              tokens.push({ type: source[pos], value: source[pos] });
+              pos++;
+            } else {
+              throw new Error(`使用できない記号「${source[pos]}」があります。`);
+            }
+          }
+          if (tokens.length > MAX_EXPRESSION_TOKENS) throw new Error('式が複雑すぎます。');
+        }
+        tokens.push({ type: 'eof', value: '' });
+        return tokens;
+      }
+
+      function parseRealExpression(source) {
+        const tokens = tokenizeRealExpression(source);
+        let index = 0;
+        let depth = 0;
+        const peek = () => tokens[index];
+        const take = (type) => {
+          if (peek().type !== type) throw new Error(`「${type}」が必要です。`);
+          return tokens[index++];
+        };
+        const parsePrimary = () => {
+          if (++depth > MAX_EXPRESSION_DEPTH) throw new Error('式の入れ子が深すぎます。');
+          let node;
+          if (peek().type === 'number') {
+            node = { type: 'number', value: take('number').value };
+          } else if (peek().type === 'identifier') {
+            const name = take('identifier').value;
+            if (peek().type === '(') {
+              take('(');
+              const args = [];
+              if (peek().type !== ')') {
+                args.push(parseAdditive());
+                while (peek().type === ',') { take(','); args.push(parseAdditive()); }
+              }
+              take(')');
+              const unary = new Set(['abs', 'floor', 'ceil', 'sqrt', 'slog', 'log2']);
+              const binary = new Set(['exp', 'log', 'root']);
+              if (unary.has(name) && args.length !== 1) throw new Error(`${name}() は引数を1つ指定してください。`);
+              if (binary.has(name) && args.length !== 2) throw new Error(`${name}() は引数を2つ指定してください。`);
+              if ((name === 'min' || name === 'max') && args.length < 2) throw new Error(`${name}() は引数を2つ以上指定してください。`);
+              if (!unary.has(name) && !binary.has(name) && name !== 'min' && name !== 'max') throw new Error(`未対応の関数「${name}」です。`);
+              node = { type: 'call', name, args };
+            } else if (name === 'i') {
+              node = { type: 'variable' };
+            } else {
+              throw new Error(`未対応の変数「${name}」です。変数は i です。`);
+            }
+          } else if (peek().type === '(') {
+            take('(');
+            node = parseAdditive();
+            take(')');
+          } else {
+            throw new Error('数値、i、関数、または括弧から式を始めてください。');
+          }
+          depth--;
+          return node;
+        };
+        const parsePower = () => {
+          const left = parsePrimary();
+          if (peek().type === '^') { take('^'); return { type: 'binary', op: '^', left, right: parseUnary() }; }
+          return left;
+        };
+        const parseUnary = () => {
+          if (peek().type === '+' || peek().type === '-') {
+            const op = tokens[index++].type;
+            return { type: 'unary', op, value: parseUnary() };
+          }
+          return parsePower();
+        };
+        const parseMultiplicative = () => {
+          let node = parseUnary();
+          while (peek().type === '*' || peek().type === '/') {
+            const op = tokens[index++].type;
+            node = { type: 'binary', op, left: node, right: parseUnary() };
+          }
+          return node;
+        };
+        const parseAdditive = () => {
+          let node = parseMultiplicative();
+          while (peek().type === '+' || peek().type === '-') {
+            const op = tokens[index++].type;
+            node = { type: 'binary', op, left: node, right: parseMultiplicative() };
+          }
+          return node;
+        };
+        const ast = parseAdditive();
+        if (peek().type !== 'eof') throw new Error(`式の末尾に予期しない「${peek().value}」があります。`);
+        return ast;
+      }
+
+      function checkedReal(value) {
+        if (!Number.isFinite(value)) throw new Error('計算結果が実数の範囲を超えています。底・指数・対数の引数を確認してください。');
+        return value;
+      }
+      function stableFloor(value) {
+        const nearestInteger = Math.round(value);
+        const tolerance = Number.EPSILON * 4 * Math.max(1, Math.abs(value));
+        return Math.floor(Math.abs(value - nearestInteger) <= tolerance ? nearestInteger : value);
+      }
+      function stableCeil(value) {
+        return -stableFloor(-value);
+      }
+      function approximateRational(value, maxDenominator = 1000000) {
+        // IEEE 754の小数を、分母が小さい有理数として十分近似できるか調べる。
+        // 例：0.3333333333333333 -> 1/3。負の底の実数冪で利用する。
+        const sign = value < 0 ? -1 : 1;
+        let x = Math.abs(value);
+        let h0 = 0, h1 = 1, k0 = 1, k1 = 0;
+        for (let iteration = 0; iteration < 64; iteration++) {
+          const a = Math.floor(x);
+          const h2 = a * h1 + h0;
+          const k2 = a * k1 + k0;
+          if (k2 > maxDenominator || !Number.isSafeInteger(h2) || !Number.isSafeInteger(k2)) break;
+          const approximation = h2 / k2;
+          if (Math.abs(approximation - Math.abs(value)) <= 1e-12 * Math.max(1, Math.abs(value))) {
+            return { numerator: sign * h2, denominator: k2 };
+          }
+          const fraction = x - a;
+          if (fraction < Number.EPSILON) break;
+          h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+          x = 1 / fraction;
+        }
+        return null;
+      }
+      function realPower(base, exponent) {
+        if (base === 0 && exponent < 0) throw new Error('0の負のべき乗は定義できません。');
+        if (base < 0 && !Number.isInteger(exponent)) {
+          const rational = approximateRational(exponent);
+          if (!rational || rational.denominator % 2 === 0) {
+            throw new Error('負の底を小数乗する場合、指数は分母が奇数の有理数である必要があります。');
+          }
+          const magnitude = Math.pow(-base, exponent);
+          return checkedReal(Math.abs(rational.numerator) % 2 === 1 ? -magnitude : magnitude);
+        }
+        return checkedReal(Math.pow(base, exponent));
+      }
+      function evaluateRealAst(node, turnNumber) {
+        if (node.type === 'number') return node.value;
+        if (node.type === 'variable') return turnNumber;
+        if (node.type === 'unary') {
+          const value = evaluateRealAst(node.value, turnNumber);
+          return checkedReal(node.op === '-' ? -value : value);
+        }
+        if (node.type === 'binary') {
+          const a = evaluateRealAst(node.left, turnNumber);
+          const b = evaluateRealAst(node.right, turnNumber);
+          if (node.op === '+') return checkedReal(a + b);
+          if (node.op === '-') return checkedReal(a - b);
+          if (node.op === '*') return checkedReal(a * b);
+          if (node.op === '/') {
+            if (b === 0) throw new Error('0で割ることはできません。');
+            return checkedReal(a / b);
+          }
+          return realPower(a, b);
+        }
+        const values = node.args.map(arg => evaluateRealAst(arg, turnNumber));
+        if (node.name === 'min') return Math.min(...values);
+        if (node.name === 'max') return Math.max(...values);
+        const value = values[0];
+        if (node.name === 'abs') return Math.abs(value);
+        if (node.name === 'floor') return stableFloor(value);
+        if (node.name === 'ceil') return stableCeil(value);
+        if (node.name === 'sqrt') {
+          if (value < 0) throw new Error('sqrt() の引数は0以上にしてください。');
+          return Math.sqrt(value);
+        }
+        if (node.name === 'exp') return realPower(value, values[1]);
+        if (node.name === 'log' || node.name === 'log2') {
+          const base = node.name === 'log2' ? 2 : value;
+          const argument = node.name === 'log2' ? value : values[1];
+          if (base <= 0 || base === 1) throw new Error('log() の底は0より大きく、1以外にしてください。');
+          if (argument <= 0) throw new Error('log() の真数は0より大きくしてください。');
+          return checkedReal(Math.log(argument) / Math.log(base));
+        }
+        if (node.name === 'root') {
+          const degree = values[1];
+          if (degree <= 0) throw new Error('root() の根の次数は0より大きくしてください。');
+          if (value < 0) {
+            if (!Number.isInteger(degree) || degree % 2 === 0) throw new Error('負の数の実数範囲での根は、正の奇数次数だけ指定できます。');
+            return checkedReal(-Math.pow(-value, 1 / degree));
+          }
+          return checkedReal(Math.pow(value, 1 / degree));
+        }
+        if (node.name === 'slog') {
+          if (value < 0) throw new Error('slog() の引数は0以上にしてください。');
+          let current = value;
+          let count = 0;
+          while (current >= 1) {
+            current = Math.log2(current);
+            count++;
+            if (count > 2048) throw new Error('slog() の反復回数が上限を超えました。');
+          }
+          return checkedReal(count + current - 1);
+        }
+        throw new Error('未対応の関数です。');
+      }
+      function evaluateRuleFunction(expression, turnNumber, label, blankValue = null) {
+        if (!expression) return blankValue;
+        let ast = expressionCache.get(expression);
+        if (!ast) {
+          ast = parseRealExpression(expression);
+          if (expressionCache.size >= 100) expressionCache.delete(expressionCache.keys().next().value);
+          expressionCache.set(expression, ast);
+        }
+        const realResult = checkedReal(evaluateRealAst(ast, turnNumber));
+        // 文字数・接続数は整数なので、実数計算後にfloorで整数化する。
+        // logやrootの結果が数学的な整数から数ULPだけずれる場合は、浮動小数点誤差を補正してからfloorする。
+        const floored = stableFloor(realResult);
+        if (floored < 0) throw new Error(`${label}の値は0以上にしてください（第${turnNumber}ターン目）。`);
+        return BigInt(floored);
+      }
+      function expressionContainsTurnVariable(node) {
+        if (!node) return false;
+        if (node.type === 'variable') return true;
+        if (node.type === 'unary') return expressionContainsTurnVariable(node.value);
+        if (node.type === 'binary') return expressionContainsTurnVariable(node.left) || expressionContainsTurnVariable(node.right);
+        if (node.type === 'call') return node.args.some(expressionContainsTurnVariable);
+        return false;
+      }
+      function isConstantExpression(expression) {
+        if (!expression || !expression.trim()) return true;
+        const ast = expressionCache.get(expression) || parseRealExpression(expression);
+        return !expressionContainsTurnVariable(ast);
+      }
+      // 数式を実数として評価し、基本列番号として使うためfloorで整数化する。
+      function evaluateFundamentalIndexFormula(source, i) {
+        const expression = source.trim();
+        let ast = expressionCache.get(expression);
+        if (!ast) {
+          ast = parseRealExpression(expression);
+          if (expressionCache.size >= 100) expressionCache.delete(expressionCache.keys().next().value);
+          expressionCache.set(expression, ast);
+        }
+        const realResult = checkedReal(evaluateRealAst(ast, i));
+        const result = stableFloor(realResult);
+        if (!Number.isSafeInteger(result) || result < 0) {
+          throw new Error(`基本列番号の式は、各行で非負の安全な整数になる必要があります（i=${i}）。`);
+        }
+        return result;
+      }
+
+      function getFundamentalCurrentRows() {
+        // 末尾の空行も1行として保持する。部分列の基本列では空列が正当な出力になりうる。
+        return fundamentalInput.value.split(/\r\n|\r|\n/);
+      }
+
+      // 順序数 α の基本列 α[n]。
+      // 順序数は内部の Cantor 標準形（ω主項・ε主項・有限項の列）で処理する。
+      const MAX_FUNDAMENTAL_DEPTH = 150;
+
+      function ordinalHasFiniteTail(value) {
+        return value.length > 0 && value[value.length - 1].kind === 'one';
+      }
+
+      // 有限末尾を持つ順序数 α+1 から 1 を引く。
+      function ordinalPredecessor(value) {
+        if (!ordinalHasFiniteTail(value) || isZero(value)) {
+          throw new Error('後者順序数の直前を計算できません。');
+        }
+        const result = cloneOrdinal(value);
+        result[result.length - 1].coeff -= 1n;
+        if (result[result.length - 1].coeff === 0n) result.pop();
+        return result;
+      }
+
+      function makeEpsilonOrdinal(index) {
+        return [{ kind: 'eps', index: cloneOrdinal(index), coeff: 1n }];
+      }
+
+      // ε_β の基本列。β=0 と、β が後者／極限の場合を分ける。
+      function epsilonFundamentalSequence(index, n, depth) {
+        if (depth > MAX_FUNDAMENTAL_DEPTH) {
+          throw new Error('基本列の入れ子が深すぎます（上限に達しました）。');
+        }
+
+        // ε_0[0]=1, ε_0[n+1]=ω^(ε_0[n])。
+        if (isZero(index)) {
+          if (n > MAX_FUNDAMENTAL_DEPTH) {
+            throw new Error(`ε_0[${n}] は入れ子が深くなりすぎるため計算できません（上限 ${MAX_FUNDAMENTAL_DEPTH}）。`);
+          }
+          let current = cloneOrdinal(ONE);
+          for (let i = 0; i < n; i += 1) current = makeOmegaPower(current);
+          return current;
+        }
+
+        // β=γ+1: ε_(γ+1)[0]=ε_γ+1, 次の項は ω の冪を取る。
+        if (ordinalHasFiniteTail(index)) {
+          const predecessor = ordinalPredecessor(index);
+          let current = addOrdinal(makeEpsilonOrdinal(predecessor), ONE);
+          if (n > MAX_FUNDAMENTAL_DEPTH) {
+            throw new Error(`ε_${ordinalToInput(index)}[${n}] は入れ子が深くなりすぎるため計算できません（上限 ${MAX_FUNDAMENTAL_DEPTH}）。`);
+          }
+          for (let i = 0; i < n; i += 1) current = makeOmegaPower(current);
+          return current;
+        }
+
+        // β が 0 でない極限なら ε_β[n]=ε_(β[n])。
+        return makeEpsilonOrdinal(ordinalFundamentalSequence(index, n, depth + 1));
+      }
+
+      // 主項 a=ω^β または a=ε_β の基本列。
+      function principalFundamentalSequence(term, n, depth) {
+        if (depth > MAX_FUNDAMENTAL_DEPTH) {
+          throw new Error('基本列の入れ子が深すぎます（上限に達しました）。');
+        }
+        if (term.kind === 'eps') {
+          return epsilonFundamentalSequence(term.index, n, depth + 1);
+        }
+        if (term.kind !== 'omega') {
+          throw new Error('基本列を計算できない主項です。');
+        }
+
+        const exponent = term.exp;
+        // β=γ+1: (ω^(γ+1))[n]=ω^γ×n。
+        if (ordinalHasFiniteTail(exponent)) {
+          const predecessor = ordinalPredecessor(exponent);
+          return scaleRight(makeOmegaPower(predecessor), BigInt(n));
+        }
+        if (isZero(exponent)) {
+          throw new Error('有限順序数は主項として扱えません。');
+        }
+        // β が 0 でない極限: (ω^β)[n]=ω^(β[n])。
+        return makeOmegaPower(ordinalFundamentalSequence(exponent, n, depth + 1));
+      }
+
+      function ensureFundamentalOrdinalDepth(value) {
+        const stack = [{ value, depth: 0 }];
+        while (stack.length) {
+          const current = stack.pop();
+          if (current.depth > MAX_FUNDAMENTAL_DEPTH) {
+            throw new Error(`計算結果の入れ子が深すぎます（上限 ${MAX_FUNDAMENTAL_DEPTH}）。`);
+          }
+          for (const term of current.value) {
+            if (term.kind === 'omega') stack.push({ value: term.exp, depth: current.depth + 1 });
+            if (term.kind === 'eps') stack.push({ value: term.index, depth: current.depth + 1 });
+          }
+        }
+      }
+
+      function ordinalFundamentalSequence(value, n, depth = 0) {
+        if (!Number.isSafeInteger(n) || n < 0) {
+          throw new Error('基本列番号には非負の安全な整数を指定してください。');
+        }
+        if (depth > MAX_FUNDAMENTAL_DEPTH) {
+          throw new Error('基本列の入れ子が深すぎます（上限に達しました）。');
+        }
+
+        // 0[n]=0。
+        if (isZero(value)) return [];
+
+        // (α+1)[n]=α。
+        if (ordinalHasFiniteTail(value)) return ordinalPredecessor(value);
+
+        // α+β の基本列は、右端の最後の主項 β の基本列を使う。
+        // ω^γ·k については (a·k)[n]=a·(k-1)+a[n] を適用する。
+        const last = value[value.length - 1];
+        const prefix = cloneOrdinal(value.slice(0, -1));
+        const unitPrincipal = {
+          kind: last.kind,
+          coeff: 1n,
+          ...(last.kind === 'omega' ? { exp: cloneOrdinal(last.exp) } : {}),
+          ...(last.kind === 'eps' ? { index: cloneOrdinal(last.index) } : {})
+        };
+        let leadingPart = prefix;
+        if (last.coeff > 1n) {
+          leadingPart = addOrdinal(prefix, [{
+            kind: last.kind,
+            coeff: last.coeff - 1n,
+            ...(last.kind === 'omega' ? { exp: cloneOrdinal(last.exp) } : {}),
+            ...(last.kind === 'eps' ? { index: cloneOrdinal(last.index) } : {})
+          }]);
+        }
+        const finalPart = principalFundamentalSequence(unitPrincipal, n, depth + 1);
+        const result = addOrdinal(leadingPart, finalPart);
+        ensureFundamentalOrdinalDepth(result);
+        guardOrdinal(result);
+        return result;
+      }
+
+      // ノルムに基づく順序数基本列。各分岐は入力順序数の標準形を直接たどり、
+      // ノルム以下の順序数を列挙する全探索は行わない。
+      function ordinalNormFundamentalSequence(value, n, depth = 0) {
+        if (!Number.isSafeInteger(n) || n < 0) {
+          throw new Error('基本列番号には非負の安全な整数を指定してください。');
+        }
+        if (depth > MAX_FUNDAMENTAL_DEPTH) {
+          throw new Error('基本列の入れ子が深すぎます（上限に達しました）。');
+        }
+
+        // 0[n]=0, 1[n]=0。また n=0 なら順序数の種類によらず 0。
+        // このノルム型では ε_0[n] も 0 から ω^ を n 回反復するため、ε_0[0]=0。
+        if (isZero(value) || isOne(value) || n === 0) return [];
+        const epsilonZero = value.length === 1
+          && value[0].kind === 'eps'
+          && value[0].coeff === 1n
+          && isZero(value[0].index);
+        if (epsilonZero) {
+          if (n > MAX_FUNDAMENTAL_DEPTH) {
+            throw new Error(`ε_0[${n}] は入れ子が深くなりすぎるため計算できません（上限 ${MAX_FUNDAMENTAL_DEPTH}）。`);
+          }
+          // ε_0[n] は 0 から ω^ を n 回反復したもの。
+          let current = [];
+          for (let i = 0; i < n; i += 1) current = makeOmegaPower(current);
+          ensureFundamentalOrdinalDepth(current);
+          guardOrdinal(current);
+          return current;
+        }
+
+        const nBig = BigInt(n);
+
+        // a=x+y。y は標準形の末尾主項（有限項 1=ω^0 も含む）。
+        // n<Norm(x) なら x[n]、そうでなければ x+y[n-Norm(x)]。
+        // 和の項数だけで再帰が深くならないよう、prefix 側への移動はループで行う。
+        let reducedValue = value;
+        while (reducedValue.length > 1) {
+          const prefix = cloneOrdinal(reducedValue.slice(0, -1));
+          const last = reducedValue[reducedValue.length - 1];
+          const suffix = [{
+            kind: last.kind,
+            coeff: last.coeff,
+            ...(last.kind === 'omega' ? { exp: cloneOrdinal(last.exp) } : {}),
+            ...(last.kind === 'eps' ? { index: cloneOrdinal(last.index) } : {})
+          }];
+          const prefixNorm = ordinalNorm(prefix);
+          if (nBig < prefixNorm) {
+            reducedValue = prefix;
+            continue;
+          }
+          const suffixIndex = Number(nBig - prefixNorm);
+          const suffixResult = ordinalNormFundamentalSequence(suffix, suffixIndex, depth);
+          const result = addOrdinal(prefix, suffixResult);
+          ensureFundamentalOrdinalDepth(result);
+          guardOrdinal(result);
+          return result;
+        }
+
+        if (isZero(reducedValue) || isOne(reducedValue)) return [];
+        const term = reducedValue[0];
+
+        // a=x*k (k>=2)。x は ω冪、ε数、または ω^0=1。
+        if (term.coeff >= 2n) {
+          const principal = [{
+            kind: term.kind,
+            coeff: 1n,
+            ...(term.kind === 'omega' ? { exp: cloneOrdinal(term.exp) } : {}),
+            ...(term.kind === 'eps' ? { index: cloneOrdinal(term.index) } : {})
+          }];
+          const principalNorm = ordinalNorm(principal);
+          if (principalNorm <= 0n) throw new Error('基本列のノルム計算で不正な除数が発生しました。');
+          const quotient = nBig / principalNorm;
+          const remainder = nBig % principalNorm;
+          let leadingCoefficient;
+          let recursiveIndex;
+          if (quotient < term.coeff - 1n) {
+            leadingCoefficient = quotient;
+            recursiveIndex = Number(remainder);
+          } else {
+            leadingCoefficient = term.coeff - 1n;
+            recursiveIndex = Number(nBig - leadingCoefficient * principalNorm);
+          }
+          const leading = scaleRight(principal, leadingCoefficient);
+          const tail = ordinalNormFundamentalSequence(principal, recursiveIndex, depth);
+          const result = addOrdinal(leading, tail);
+          ensureFundamentalOrdinalDepth(result);
+          guardOrdinal(result);
+          return result;
+        }
+
+        // ここから term.coeff=1。有限項1は上の基底で処理済み。
+        if (term.kind === 'omega') {
+          const exponent = term.exp;
+          if (ordinalHasFiniteTail(exponent)) {
+            // ω^(b+1)[n] = ω^b*(n/(Norm(b)+1)) + ω^b[n%(Norm(b)+1)]。
+            const predecessor = ordinalPredecessor(exponent);
+            const principal = makeOmegaPower(predecessor);
+            const unitNorm = ordinalNorm(predecessor) + 1n;
+            const quotient = nBig / unitNorm;
+            const remainder = Number(nBig % unitNorm);
+            const leading = scaleRight(principal, quotient);
+            const tail = ordinalNormFundamentalSequence(principal, remainder, depth + 1);
+            const result = addOrdinal(leading, tail);
+            ensureFundamentalOrdinalDepth(result);
+            guardOrdinal(result);
+            return result;
+          }
+          if (isZero(exponent)) return [];
+          // ω^b[n] = ω^(b[n-1])（b は非零極限）。
+          const smallerExponent = ordinalNormFundamentalSequence(exponent, n - 1, depth + 1);
+          const result = makeOmegaPower(smallerExponent);
+          guardOrdinal(result);
+          return result;
+        }
+
+        if (term.kind === 'eps') {
+          const index = term.index;
+          if (ordinalHasFiniteTail(index)) {
+            // ε_(b+1)。小さい n では添字 (b+1)[n-1] を使い、
+            // 以降は ε_b+1 から ω^ を反復する。
+            const predecessor = ordinalPredecessor(index);
+            const threshold = ordinalNorm(predecessor) + 2n;
+            if (nBig < threshold) {
+              const smallerIndex = ordinalNormFundamentalSequence(index, n - 1, depth + 1);
+              const result = makeEpsilonOrdinal(smallerIndex);
+              guardOrdinal(result);
+              return result;
+            }
+            const iterationsBig = nBig - threshold;
+            if (iterationsBig > BigInt(MAX_FUNDAMENTAL_DEPTH)) {
+              throw new Error(`ε_${ordinalToInput(index)}[${n}] は入れ子が深くなりすぎるため計算できません（上限 ${MAX_FUNDAMENTAL_DEPTH}）。`);
+            }
+            let current = addOrdinal(makeEpsilonOrdinal(predecessor), ONE);
+            for (let i = 0; i < Number(iterationsBig); i += 1) current = makeOmegaPower(current);
+            ensureFundamentalOrdinalDepth(current);
+            guardOrdinal(current);
+            return current;
+          }
+          // ε_b[n] = ε_(b[n-1])（b は非零極限）。
+          const smallerIndex = ordinalNormFundamentalSequence(index, n - 1, depth + 1);
+          const result = makeEpsilonOrdinal(smallerIndex);
+          guardOrdinal(result);
+          return result;
+        }
+
+        throw new Error('ノルム型基本列を計算できない順序数です。');
+      }
+
+      function fundamentalOrderedAlphabet(alphabet, customAlphabet) {
+        if (alphabet === 'hiragana') return [...translationKanaOrder];
+        if (alphabet === 'alphabet') return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+        if (alphabet === 'digits') return [...'0123456789'];
+        if (alphabet !== 'custom') return [];
+
+        const chars = [...new Set([...customAlphabet])];
+        const isDigits = chars.length > 0 && chars.every((ch) => /^[0-9]$/.test(ch));
+        const isUpper = chars.length > 0 && chars.every((ch) => /^[A-Z]$/.test(ch));
+        const isLower = chars.length > 0 && chars.every((ch) => /^[a-z]$/.test(ch));
+        const isKana = chars.length > 0 && chars.every((ch) => {
+          const normalized = normalizeTranslationHiragana(ch);
+          return [...normalized].length === 1 && translationHiraganaSet.has(normalized);
+        });
+        const rank = (ch) => {
+          if (isDigits) return ch.charCodeAt(0) - 48;
+          if (isUpper || isLower) return ch.toLowerCase().charCodeAt(0) - 97;
+          if (isKana) {
+            const normalized = normalizeTranslationHiragana(ch);
+            return translationKanaRank.has(normalized) ? translationKanaRank.get(normalized) : ch.codePointAt(0);
+          }
+          return ch.codePointAt(0);
+        };
+        return chars.sort((left, right) => rank(left) - rank(right) || left.codePointAt(0) - right.codePointAt(0));
+      }
+
+      function normalizeFundamentalFiniteString(row, alphabet) {
+        if (alphabet === 'hiragana') return normalizeTranslationHiragana(row);
+        if (alphabet === 'alphabet') return row.toUpperCase();
+        return row;
+      }
+
+      function finiteStringFundamentalSequence(type, row, n, context) {
+        if (!Number.isSafeInteger(n) || n < 0) {
+          throw new Error('基本列番号には非負の安全な整数を指定してください。');
+        }
+        const alphabet = context.alphabet;
+        if (alphabet === 'ordinal-alphabet') {
+          throw new Error('今回実装した有限文字集合の基本列は、順序数を文字とする形式には対応していません。');
+        }
+        const normalized = normalizeFundamentalFiniteString(row, alphabet);
+        const chars = [...normalized];
+        const ordered = fundamentalOrderedAlphabet(alphabet, context.customAlphabet || '');
+        if (ordered.length === 0) throw new Error('文字集合が空です。');
+        const ranks = new Map(ordered.map((ch, index) => [ch, index]));
+        const rankOf = (ch) => {
+          const rank = ranks.get(ch);
+          if (rank === undefined) throw new Error(`文字「${ch}」の順序を決定できません。`);
+          return rank;
+        };
+        const descending = [...chars].sort((left, right) => rankOf(right) - rankOf(left));
+
+        if (type === 'same-last') {
+          // n=0 の場合は、末尾文字にかかわらず空列を返す。
+          if (n === 0 || chars.length === 0) return '';
+          const rank = rankOf(chars[chars.length - 1]);
+          return rank === 0 ? '' : ordered[rank - 1];
+        }
+
+        if (type === 'idempotent-subsequence') {
+          const MAX_OUTPUT_LENGTH = 1_000_000;
+          const compressAdjacent = (sequence) => sequence.filter((ch, index) => index === 0 || ch !== sequence[index - 1]);
+          const alternatingEndingInLast = (count, penultimate, last) => {
+            if (count < 0) throw new Error('冪等部分列の交互列の長さが負になりました。');
+            if (count > MAX_OUTPUT_LENGTH) throw new Error('冪等部分列の出力が100万文字を超えるため計算できません。');
+            const result = new Array(count);
+            for (let i = 0; i < count; i += 1) {
+              result[i] = ((count - 1 - i) % 2 === 0) ? last : penultimate;
+            }
+            return result;
+          };
+          function idempotentSubsequenceTerm(input, index, depth = 0) {
+            if (!Number.isSafeInteger(index) || index < 0) {
+              throw new Error('冪等部分列の再帰で負の基本列番号が発生しました。');
+            }
+            if (depth > 2000) throw new Error('冪等部分列の基本列の再帰が深すぎます。');
+            const current = compressAdjacent(input);
+            if (current.length === 0) return [];
+            if (index < current.length) return current.slice(0, index);
+
+            const lastRank = rankOf(current[current.length - 1]);
+            // 末尾が最小文字0なら、末尾を取り除く。
+            if (lastRank === 0) return current.slice(0, -1);
+
+            // 末尾が1なら、0と1だけからなる最長接尾辞をbit反転する。
+            if (lastRank === 1) {
+              let suffixStart = current.length - 1;
+              while (suffixStart > 0 && rankOf(current[suffixStart - 1]) <= 1) suffixStart -= 1;
+              const result = current.slice(0, suffixStart);
+              for (let i = suffixStart; i < current.length; i += 1) {
+                result.push(rankOf(current[i]) === 0 ? ordered[1] : ordered[0]);
+              }
+              return result;
+            }
+
+            // 最大文字mのうち最も右の出現位置で S=A m B と分割する。
+            let maximumRank = -1;
+            for (const ch of current) maximumRank = Math.max(maximumRank, rankOf(ch));
+            const maximum = ordered[maximumRank];
+            const penultimate = ordered[maximumRank - 1];
+            const beforePenultimate = ordered[maximumRank - 2];
+            if (penultimate === undefined || beforePenultimate === undefined) {
+              throw new Error('冪等部分列の計算には、最大文字より小さい文字が2種類必要です。');
+            }
+            let split = -1;
+            for (let i = current.length - 1; i >= 0; i -= 1) {
+              if (rankOf(current[i]) === maximumRank) { split = i; break; }
+            }
+            const A = current.slice(0, split);
+            const B = current.slice(split + 1);
+
+            // S=m の場合は m-2,m-1 を交互に並べ、末尾を m-1 にする。
+            if (A.length === 0 && B.length === 0) {
+              return alternatingEndingInLast(index, beforePenultimate, penultimate);
+            }
+
+            if (B.length === 0) {
+              const aEndsInZeroOne = A.length > 0 && rankOf(A[A.length - 1]) <= 1;
+              // Aの末尾がm0なら S=Cm0m とし、(Cm)[n-2] の末尾を必要に応じてbit反転する。
+              if (A.length >= 2
+                  && rankOf(A[A.length - 2]) === maximumRank
+                  && rankOf(A[A.length - 1]) === 0) {
+                const C = A.slice(0, -2);
+                let prefixTerm = idempotentSubsequenceTerm([...C, maximum], index - 2, depth + 1);
+                if (prefixTerm.length > 0 && rankOf(prefixTerm[prefixTerm.length - 1]) === maximumRank - 1) {
+                  let suffixStart = prefixTerm.length - 1;
+                  while (suffixStart > 0) {
+                    const rank = rankOf(prefixTerm[suffixStart - 1]);
+                    if (rank !== maximumRank - 2 && rank !== maximumRank - 1) break;
+                    suffixStart -= 1;
+                  }
+                  prefixTerm = prefixTerm.slice(0, suffixStart).concat(prefixTerm.slice(suffixStart).map((ch) =>
+                    rankOf(ch) === maximumRank - 2 ? penultimate : beforePenultimate));
+                }
+                const result = [...prefixTerm, penultimate, maximum];
+                if (result.length > MAX_OUTPUT_LENGTH) throw new Error('冪等部分列の出力が100万文字を超えるため計算できません。');
+                return result;
+              }
+
+              if (aEndsInZeroOne) {
+                const aTerm = idempotentSubsequenceTerm(A, index, depth + 1);
+                const fillCount = index - (aTerm.length + 1);
+                const result = [...aTerm, maximum, ...alternatingEndingInLast(fillCount, beforePenultimate, penultimate)];
+                if (result.length > MAX_OUTPUT_LENGTH) throw new Error('冪等部分列の出力が100万文字を超えるため計算できません。');
+                return result;
+              }
+
+              // Aの末尾が0,1でなければ S[n]=(A[n-1])m。
+              const aTerm = idempotentSubsequenceTerm(A, index - 1, depth + 1);
+              const result = [...aTerm, maximum];
+              if (result.length > MAX_OUTPUT_LENGTH) throw new Error('冪等部分列の出力が100万文字を超えるため計算できません。');
+              return result;
+            }
+
+            // Bが空でなければ S[n]=A m (B[n-(|A|+1)])。
+            const suffixIndex = index - (A.length + 1);
+            const suffixTerm = idempotentSubsequenceTerm(B, suffixIndex, depth + 1);
+            const result = [...A, maximum, ...suffixTerm];
+            if (result.length > MAX_OUTPUT_LENGTH) throw new Error('冪等部分列の出力が100万文字を超えるため計算できません。');
+            return result;
+          }
+          return idempotentSubsequenceTerm(chars, n).join('');
+        }
+
+        if (type === 'subsequence') {
+          const MAX_OUTPUT_LENGTH = 1_000_000;
+          function partialSubsequenceTerm(current, index, depth = 0) {
+            if (depth > 2000) throw new Error('基本列の再帰が深すぎます。');
+            if (current.length === 0) return '';
+            if (index < current.length) return current.slice(0, index).join('');
+
+            // 末尾が最小文字なら、末尾を一つ取り除く。
+            if (rankOf(current[current.length - 1]) === 0) {
+              return current.slice(0, -1).join('');
+            }
+
+            // 最大文字 m の最も右の出現位置で S=A m B と分割する。
+            let maximumRank = -1;
+            for (const ch of current) maximumRank = Math.max(maximumRank, rankOf(ch));
+            const maximum = ordered[maximumRank];
+            let split = -1;
+            for (let i = current.length - 1; i >= 0; i--) {
+              if (rankOf(current[i]) === maximumRank) { split = i; break; }
+            }
+            const A = current.slice(0, split);
+            const B = current.slice(split + 1);
+            const predecessor = ordered[maximumRank - 1];
+            if (predecessor === undefined) throw new Error('最大文字の一つ前の文字がありません。');
+
+            // S=m の場合は m-1 を n 個並べる。
+            if (A.length === 0 && B.length === 0) {
+              if (index > MAX_OUTPUT_LENGTH) throw new Error('部分列の出力が100万文字を超えるため計算できません。');
+              return predecessor.repeat(index);
+            }
+
+            if (B.length === 0) {
+              // A の末尾が最小文字なら、その0を一つ取り除いて A'm とし、m-1 で長さを補う。
+              if (A.length > 0 && rankOf(A[A.length - 1]) === 0) {
+                const base = A.slice(0, -1).join('') + maximum;
+                const fillCount = index - base.length;
+                if (base.length + fillCount > MAX_OUTPUT_LENGTH) throw new Error('部分列の出力が100万文字を超えるため計算できません。');
+                return base + predecessor.repeat(fillCount);
+              }
+              // A の末尾が0でない場合は、A の (n-1) 番目の基本列の後ろに m を付ける。
+              const result = partialSubsequenceTerm(A, index - 1, depth + 1) + maximum;
+              if (result.length > MAX_OUTPUT_LENGTH) throw new Error('部分列の出力が100万文字を超えるため計算できません。');
+              return result;
+            }
+
+            // B が空でない場合は、B の n-(|A|+1) 番目の基本列を使う。
+            const suffixIndex = index - (A.length + 1);
+            const result = A.join('') + maximum + partialSubsequenceTerm(B, suffixIndex, depth + 1);
+            if (result.length > MAX_OUTPUT_LENGTH) throw new Error('部分列の出力が100万文字を超えるため計算できません。');
+            return result;
+          }
+          return partialSubsequenceTerm(chars, n);
+        }
+
+        if (type === 'letter-inclusion') {
+          if (chars.length === 0) return '';
+          const distinctDescending = descending.filter((ch, index) => index === 0 || ch !== descending[index - 1]);
+          const leastRank = rankOf(distinctDescending[distinctDescending.length - 1]);
+          const smallerDescending = ordered.slice(0, leastRank).reverse();
+          return smallerDescending.slice(0, n).join('');
+        }
+
+        if (type === 'commutative-subsequence') {
+          if (descending.length === 0) return '';
+          if (n < descending.length) return descending.slice(0, n).join('');
+          const last = descending[descending.length - 1];
+          const lastRank = rankOf(last);
+          const prefix = descending.slice(0, -1);
+          if (lastRank === 0) return prefix.join('');
+          const predecessor = ordered[lastRank - 1];
+          const appendCount = n - prefix.length;
+          if (n > 1_000_000) throw new Error('可換部分列の出力が100万文字を超えるため計算できません。');
+          return prefix.join('') + predecessor.repeat(appendCount);
+        }
+
+        throw new Error(`「${type}」形式の有限文字集合の基本列はまだ定義されていません。`);
+      }
+
+      function calculateFundamentalSequenceTerm(type, row, index, context) {
+        if (type === 'ordinal') {
+          const ordinal = parseTranslationOrdinal(row);
+          return ordinalToInput(ordinalFundamentalSequence(ordinal, index));
+        }
+        if (type === 'ordinal-norm') {
+          const ordinal = parseTranslationOrdinal(row);
+          return ordinalToInput(ordinalNormFundamentalSequence(ordinal, index));
+        }
+        if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence') {
+          return finiteStringFundamentalSequence(type, row, index, context);
+        }
+        throw new Error(`「${type}」形式の基本列はまだ定義されていません。`);
+      }
+
+      // 行ごとに異なる直前行を引数にできるよう、生成処理では末尾を更新していく。
+      function runFundamentalRange() {
+        try {
+          const startText = document.getElementById('fundamental-range-start').value;
+          const endText = document.getElementById('fundamental-range-end').value;
+          if (!/^\d+$/.test(startText) || !/^\d+$/.test(endText)) throw new Error('開始番号と終了番号には非負整数を入力してください。');
+          const start = Number(startText), end = Number(endText);
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end < start) throw new Error('終了番号は開始番号以上の非負整数にしてください。');
+          if (end - start + 1 > 5000) throw new Error('一度に追加できる基本列は5000行までです。');
+          const type = fundamentalType.value, alphabet = fundamentalAlphabet.value;
+          const ordinalBound = parseFundamentalOrdinalBound();
+          const rows = getFundamentalCurrentRows();
+          const baseRow = rows[rows.length - 1];
+          validateFundamentalRow(baseRow, type, alphabet, ordinalBound);
+          const context = { alphabet, ordinalBound, customAlphabet: document.getElementById('fundamental-custom').value };
+          const appended = [];
+          for (let n = start; n <= end; n++) {
+            appended.push(String(calculateFundamentalSequenceTerm(type, baseRow, n, context)));
+          }
+          fundamentalInput.value = [...rows, ...appended].join('\n');
+          updateFundamentalLineNumbers();
+          fundamentalInput.scrollTop = fundamentalInput.scrollHeight;
+          fundamentalLineNumbers.scrollTop = fundamentalInput.scrollTop;
+          fundamentalStatus.textContent = `${appended.length}行を追加しました。`;
+        } catch (error) { fundamentalStatus.textContent = error instanceof Error ? error.message : String(error); }
+      }
+
+      function runFundamentalRepeat() {
+        try {
+          const formula = document.getElementById('fundamental-index-formula').value;
+          const countText = document.getElementById('fundamental-repeat-count').value;
+          if (!/^\d+$/.test(countText)) throw new Error('繰り返し回数には正整数を入力してください。');
+          const count = Number(countText);
+          if (!Number.isSafeInteger(count) || count < 1) throw new Error('繰り返し回数には正整数を入力してください。');
+          if (count > 5000) throw new Error('一度に繰り返せる回数は5000回までです。');
+          const type = fundamentalType.value, alphabet = fundamentalAlphabet.value;
+          const ordinalBound = parseFundamentalOrdinalBound();
+          const rows = getFundamentalCurrentRows();
+          let current = rows[rows.length - 1];
+          validateFundamentalRow(current, type, alphabet, ordinalBound);
+          const context = { alphabet, ordinalBound, customAlphabet: document.getElementById('fundamental-custom').value };
+          const appended = [];
+          for (let step = 0; step < count; step++) {
+            const rowIndex = rows.length + step;
+            const sequenceIndex = evaluateFundamentalIndexFormula(formula, rowIndex);
+            current = String(calculateFundamentalSequenceTerm(type, current, sequenceIndex, context));
+            appended.push(current);
+          }
+          fundamentalInput.value = [...rows, ...appended].join('\n');
+          updateFundamentalLineNumbers();
+          fundamentalInput.scrollTop = fundamentalInput.scrollHeight;
+          fundamentalLineNumbers.scrollTop = fundamentalInput.scrollTop;
+          fundamentalStatus.textContent = `${appended.length}行を追加しました。`;
+        } catch (error) { fundamentalStatus.textContent = error instanceof Error ? error.message : String(error); }
+      }
+
+      fundamentalInput.addEventListener('input', updateFundamentalLineNumbers);
+      fundamentalInput.addEventListener('scroll', () => { fundamentalLineNumbers.scrollTop = fundamentalInput.scrollTop; });
+      fundamentalType.addEventListener('change', updateFundamentalUI);
+      fundamentalAlphabet.addEventListener('change', updateFundamentalUI);
+      updateFundamentalLineNumbers();
+      updateFundamentalUI();
+      document.getElementById('fundamental-range-button').addEventListener('click', runFundamentalRange);
+      document.getElementById('fundamental-repeat-button').addEventListener('click', runFundamentalRepeat);
 
       // 文字列同士の比較。AからBへの各種関係を、翻訳画面と同じ文字集合で判定する。
       const comparisonRelationList = [
