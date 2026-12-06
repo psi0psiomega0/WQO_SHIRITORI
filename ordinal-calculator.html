@@ -514,7 +514,7 @@
           <button class="action-button primary" type="button" id="fundamental-repeat-button">基本列を取り続ける</button>
         </div>
       </div>
-      <p id="fundamental-status" role="status">順序数形式・順序数(ノルム)形式と、有限文字集合の部分列・可換部分列・使用文字の包含・末尾文字の一致形式に対応しています。他の表現形式は未実装です。</p>
+      <p id="fundamental-status" role="status">順序数形式・順序数(ノルム)形式と、有限文字集合の部分列・冪等部分列・可換部分列・使用文字の包含・末尾文字の一致・右gap部分列形式に対応しています。他の表現形式は未実装です。</p>
     </section>
 
   </main>
@@ -3223,7 +3223,7 @@
 
       function validateFundamentalRow(row, type, alphabet, ordinalBound) {
         if (row.length === 0) {
-          if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence') return;
+          if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence' || translationIsGapType(type)) return;
           throw new Error('最下行が空です。');
         }
         if (type === 'ordinal' || type === 'ordinal-norm') {
@@ -3832,6 +3832,235 @@
         return row;
       }
 
+      const MAX_FUNDAMENTAL_OUTPUT_LENGTH = 1_000_000;
+
+      function fundamentalSplitGapRankString(values) {
+        const blocks = [[]];
+        for (const value of values) {
+          if (value === 0) blocks.push([]);
+          else blocks[blocks.length - 1].push(value);
+        }
+        return blocks;
+      }
+
+      function fundamentalJoinGapRankBlocks(blocks) {
+        const result = [];
+        for (let i = 0; i < blocks.length; i++) {
+          if (i > 0) result.push(0);
+          for (const value of blocks[i]) result.push(value);
+        }
+        return result;
+      }
+
+      function fundamentalCompareGapRankStrings(left, right, m, cache = new Map()) {
+        if (!Number.isSafeInteger(m) || m < 1) throw new Error('<_m の m は1以上でなければなりません。');
+        const leftKey = left.join(',');
+        const rightKey = right.join(',');
+        const key = `${m}|${leftKey};${rightKey}`;
+        if (cache.has(key)) return cache.get(key);
+
+        let result;
+        if (m === 1) {
+          result = left.length < right.length ? -1 : left.length > right.length ? 1 : 0;
+        } else if (left.length === 0 || right.length === 0) {
+          result = left.length === 0 ? (right.length === 0 ? 0 : -1) : 1;
+        } else {
+          const leftBlocks = fundamentalSplitGapRankString(left);
+          const rightBlocks = fundamentalSplitGapRankString(right);
+          const leftFirstLower = leftBlocks[0].map(value => value - 1);
+          const rightFirstLower = rightBlocks[0].map(value => value - 1);
+          const firstComparison = fundamentalCompareGapRankStrings(leftFirstLower, rightFirstLower, m - 1, cache);
+
+          if (firstComparison !== 0) {
+            result = firstComparison;
+          } else if (leftBlocks.length === 1 && rightBlocks.length === 1) {
+            result = 0;
+          } else if (leftBlocks.length === 1) {
+            result = -1;
+          } else if (rightBlocks.length === 1) {
+            result = 1;
+          } else {
+            const leftRest = leftBlocks.slice(1).map(block => block.map(value => value - 1));
+            const rightRest = rightBlocks.slice(1).map(block => block.map(value => value - 1));
+
+            const maximumOf = blocks => {
+              let maximum = blocks[0];
+              for (let i = 1; i < blocks.length; i++) {
+                if (fundamentalCompareGapRankStrings(blocks[i], maximum, m - 1, cache) > 0) maximum = blocks[i];
+              }
+              return maximum;
+            };
+            const leftMaximum = maximumOf(leftRest);
+            const rightMaximum = maximumOf(rightRest);
+            const maximumComparison = fundamentalCompareGapRankStrings(leftMaximum, rightMaximum, m - 1, cache);
+
+            if (maximumComparison !== 0) {
+              result = maximumComparison;
+            } else {
+              const countMaximum = (blocks, maximum) => blocks.reduce(
+                (count, block) => count + (fundamentalCompareGapRankStrings(block, maximum, m - 1, cache) === 0 ? 1 : 0), 0
+              );
+              const leftCount = countMaximum(leftRest, leftMaximum);
+              const rightCount = countMaximum(rightRest, rightMaximum);
+
+              if (leftCount !== rightCount) {
+                // 最大ブロックの個数が少ない方を小さいとする。
+                result = leftCount < rightCount ? -1 : 1;
+              } else {
+                const firstMaximumIndex = (blocks, maximum) => blocks.findIndex(
+                  block => fundamentalCompareGapRankStrings(block, maximum, m - 1, cache) === 0
+                );
+                const leftIndex = firstMaximumIndex(leftRest, leftMaximum);
+                const rightIndex = firstMaximumIndex(rightRest, rightMaximum);
+
+                // 定義の 0S_1...0S_{a-1} と 0S_{a+1}... をそのまま作る。
+                // 対応するブロックがない側は空文字列とする。
+                const makeSide = (blocks, start, end) => {
+                  const selected = blocks.slice(start, end);
+                  return selected.length ? [0].concat(fundamentalJoinGapRankBlocks(selected)) : [];
+                };
+                const leftBefore = makeSide(leftBlocks, 1, leftIndex + 1);
+                const rightBefore = makeSide(rightBlocks, 1, rightIndex + 1);
+                result = fundamentalCompareGapRankStrings(leftBefore, rightBefore, m, cache);
+                if (result === 0) {
+                  const leftAfter = makeSide(leftBlocks, leftIndex + 2, leftBlocks.length);
+                  const rightAfter = makeSide(rightBlocks, rightIndex + 2, rightBlocks.length);
+                  result = fundamentalCompareGapRankStrings(leftAfter, rightAfter, m, cache);
+                }
+              }
+            }
+          }
+        }
+
+        cache.set(key, result);
+        cache.set(`${m}|${rightKey};${leftKey}`, -result);
+        return result;
+      }
+
+      function fundamentalAppendRepeatedGapRanks(pattern, count) {
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error('S[n]_m の繰り返し回数を扱えません。');
+        const resultLength = pattern.length * count;
+        if (!Number.isSafeInteger(resultLength) || resultLength > MAX_FUNDAMENTAL_OUTPUT_LENGTH) {
+          throw new Error(`gap基本列の出力が${MAX_FUNDAMENTAL_OUTPUT_LENGTH.toLocaleString()}文字を超えるため計算できません。`);
+        }
+        const result = [];
+        for (let i = 0; i < count; i++) {
+          for (const value of pattern) result.push(value);
+        }
+        return result;
+      }
+
+      function fundamentalTransformRightGap(values, amount, m, orderCache = new Map()) {
+        if (!Array.isArray(values) || values.some(value => !Number.isSafeInteger(value) || value < 0 || value >= m)) {
+          throw new Error('gap基本列の入力を文字順位列に変換できません。');
+        }
+        if (!Number.isSafeInteger(amount) || amount < 0) {
+          throw new Error('gap基本列の追加長は非負整数でなければなりません。');
+        }
+        if (!Number.isSafeInteger(m) || m < 1) {
+          throw new Error('gap基本列の文字種類数は1以上でなければなりません。');
+        }
+        if (values.length === 0) return [];
+        if (m === 1) return values.slice(0, -1);
+
+        const last = values[values.length - 1];
+        if (last === 0) return values.slice(0, -1);
+
+        const hasZero = values.includes(0);
+        if (!hasZero) {
+          if (last === 1) {
+            // 末尾の1を0に変え、その後ろに (m-1)^n を付ける。
+            if (amount > MAX_FUNDAMENTAL_OUTPUT_LENGTH) {
+              throw new Error('gap基本列の出力が100万文字を超えるため計算できません。');
+            }
+            return values.slice(0, -1).concat([0], Array(amount).fill(m - 1));
+          }
+          // S[n]_m = (S^-[n]_{m-1})^+。
+          const lowered = values.map(value => value - 1);
+          return fundamentalTransformRightGap(lowered, amount, m - 1, orderCache).map(value => value + 1);
+        }
+
+        const blocks = fundamentalSplitGapRankString(values);
+        const blockCount = blocks.length;
+        const lastIndex = blockCount - 1;
+        // k は S_1^-,...,S_{p-1}^- の最大値が最後に現れる位置。
+        const loweredRest = blocks.slice(1).map(block => block.map(value => value - 1));
+        let maximum = loweredRest[0];
+        for (let i = 1; i < loweredRest.length; i++) {
+          if (fundamentalCompareGapRankStrings(loweredRest[i], maximum, m - 1, orderCache) > 0) maximum = loweredRest[i];
+        }
+        let k = 1;
+        for (let i = 0; i < loweredRest.length; i++) {
+          if (fundamentalCompareGapRankStrings(loweredRest[i], maximum, m - 1, orderCache) === 0) k = i + 1;
+        }
+
+        const joinPrefixThrough = endIndex => fundamentalJoinGapRankBlocks(blocks.slice(0, endIndex + 1));
+        const finalBlock = blocks[lastIndex];
+
+        // p=2 の場合。
+        if (blockCount === 2) {
+          const second = blocks[1];
+          if (second[second.length - 1] === 1) {
+            const zeroSecond = [0].concat(second);
+            const prime = second.slice(0, -1);
+            const total = amount + 1 + second.length;
+            const u = Math.floor(total / second.length);
+            const v = total % second.length;
+            const t = zeroSecond.slice(0, v);
+            return blocks[0].concat(t, fundamentalAppendRepeatedGapRanks([0].concat(prime), u));
+          }
+          const transformed = fundamentalTransformRightGap(second.map(value => value - 1), amount, m - 1, orderCache)
+            .map(value => value + 1);
+          return blocks[0].concat([0], transformed);
+        }
+
+        // k < p-1: 後半 0S_{k+1}...S_{p-1} に再帰を適用する。
+        if (k < lastIndex) {
+          const prefix = joinPrefixThrough(k);
+          const suffix = [0].concat(fundamentalJoinGapRankBlocks(blocks.slice(k + 1)));
+          return prefix.concat(fundamentalTransformRightGap(suffix, amount, m, orderCache));
+        }
+
+        // ここから k=p-1、すなわち最後のブロックが最大値を取る。
+        if (blocks[lastIndex - 1].length === 0) {
+          const beforeLast = fundamentalJoinGapRankBlocks(blocks.slice(0, lastIndex - 1));
+          if (finalBlock[finalBlock.length - 1] === 1) {
+            const zeroFinal = [0].concat(finalBlock);
+            const prime = finalBlock.slice(0, -1);
+            const u = Math.floor((amount + 1) / finalBlock.length);
+            const v = (amount + 1) % finalBlock.length;
+            const t = zeroFinal.slice(0, v);
+            return beforeLast.concat([0], finalBlock, t, fundamentalAppendRepeatedGapRanks([0].concat(prime), u));
+          }
+
+          // n<|S_{p-1}| の場合は、指定どおり 0S_{p-1} の長さ n+1 の先頭部分を取る。
+          let tail;
+          if (amount < finalBlock.length) {
+            tail = [0].concat(finalBlock).slice(0, amount + 1);
+          } else {
+            // 0 S_{p-1} (0 (S_{p-1}^-[n-|S_{p-1}|]_{m-1})^+) を付ける。
+            const loweredFinal = finalBlock.map(value => value - 1);
+            const transformed = fundamentalTransformRightGap(
+              loweredFinal,
+              amount - finalBlock.length,
+              m - 1,
+              orderCache
+            ).map(value => value + 1);
+            tail = [0].concat(transformed);
+          }
+          return beforeLast.concat([0], finalBlock, tail);
+        }
+
+        // S_{p-2} が空でない場合は、0S_1...S_{p-2} の部分を変換する。
+        const middle = [0].concat(fundamentalJoinGapRankBlocks(blocks.slice(1, lastIndex)));
+        return blocks[0].concat(
+          fundamentalTransformRightGap(middle, amount, m, orderCache),
+          [0],
+          finalBlock
+        );
+      }
+
+
       function finiteStringFundamentalSequence(type, row, n, context) {
         if (!Number.isSafeInteger(n) || n < 0) {
           throw new Error('基本列番号には非負の安全な整数を指定してください。');
@@ -3851,6 +4080,44 @@
           return rank;
         };
         const descending = [...chars].sort((left, right) => rankOf(right) - rankOf(left));
+
+        if (translationIsGapType(type)) {
+          // 左gapは入力・出力を反転して右gapとして計算する。
+          // 弱gapは先頭に0を追加して右gap基本列を計算し、その0を取り除く。
+          const left = type === 'left-gap' || type === 'left-weak-gap';
+          const weak = type === 'right-weak-gap' || type === 'left-weak-gap';
+          if (chars.length === 0) return '';
+
+          let rankSequence = chars.map(rankOf);
+          if (left) rankSequence.reverse();
+
+          // n<|S| の範囲では、向きを考慮した長さnの先頭部分を返す。
+          if (n < chars.length) {
+            const prefix = rankSequence.slice(0, n);
+            if (left) prefix.reverse();
+            return prefix.map(rank => ordered[rank]).join('');
+          }
+
+          const amount = n - chars.length;
+          if (weak) rankSequence.unshift(0);
+          let transformed = fundamentalTransformRightGap(rankSequence, amount, ordered.length);
+          if (weak) {
+            if (transformed.length === 0 || transformed[0] !== 0) {
+              throw new Error('弱gap基本列で追加した先頭の0を取り除けません。');
+            }
+            transformed = transformed.slice(1);
+          }
+          if (left) transformed.reverse();
+          if (transformed.length > MAX_FUNDAMENTAL_OUTPUT_LENGTH) {
+            throw new Error('gap基本列の出力が100万文字を超えるため計算できません。');
+          }
+          return transformed.map((rank) => {
+            if (!Number.isSafeInteger(rank) || rank < 0 || rank >= ordered.length) {
+              throw new Error('gap基本列の計算結果に不正な文字順位が含まれています。');
+            }
+            return ordered[rank];
+          }).join('');
+        }
 
         if (type === 'same-last') {
           // n=0 の場合は、末尾文字にかかわらず空列を返す。
@@ -4051,7 +4318,7 @@
           const ordinal = parseTranslationOrdinal(row);
           return ordinalToInput(ordinalNormFundamentalSequence(ordinal, index));
         }
-        if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence') {
+        if (type === 'subsequence' || type === 'idempotent-subsequence' || type === 'same-last' || type === 'letter-inclusion' || type === 'commutative-subsequence' || translationIsGapType(type)) {
           return finiteStringFundamentalSequence(type, row, index, context);
         }
         throw new Error(`「${type}」形式の基本列はまだ定義されていません。`);
